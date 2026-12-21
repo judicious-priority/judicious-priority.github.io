@@ -873,6 +873,8 @@
   const kindName0 = it => it.draft ? 'Word file (draft)' : it.kind === 'index' ? 'Docket-index copy' : it.kind === 'support' ? 'Support docket-index (paste)' : it.kind === 'none' ? 'Email, no PDF attached' : 'Docket entry';
   const kindName = it => it.kind === 'entries' ? CATS[it.cat || 'filing'] : kindName0(it);
 
+  // Clerk mode shows a default instance name as "Party/Matter Instance N"; other modes keep the stored name.
+  const iname = x => (x && S.mode === 'clerk' && /^(Instance \d+|Demo instance)$/i.test(x.name)) ? `Party/Matter Instance ${x.i + 1}` : (x ? x.name : 'Instance 1');
   function drawTop() {
     const m = S.mode === 'prose' ? 'prose' : S.mode === 'clerk' ? 'clerk' : 'client';
     const tg = tagFor(m), iw = IDXW(), at = tg.indexOf(iw);
@@ -880,7 +882,7 @@
     $('modebtn').textContent = {prose: 'Pro se mode', client: 'Client mode', clerk: 'Clerk mode'}[m] + ' ▾';
     $('modebtn').title = 'Switch between Pro se, Client and Clerk mode';
     const cur = INST.list.find(x => x.i === INST.current);
-    $('instbtn').textContent = (cur ? cur.name : 'Instance 1') + ' ▾';
+    $('instbtn').textContent = (cur ? iname(cur) : (S.mode === 'clerk' ? 'Party/Matter Instance 1' : 'Instance 1')) + ' ▾';
     $('instbtn').title = 'Switch instance, or configure instances';
     const ck = m === 'clerk';
     document.querySelectorAll('[data-go="tags"]').forEach(b => { b.hidden = ck; });
@@ -890,6 +892,7 @@
     const up = document.querySelector('#menu [data-go="updates"]'); if (up) up.textContent = ck ? 'Install your update' : 'Check for updates';
     document.querySelectorAll('.topbar > [data-go="wizard"]').forEach(b => { b.hidden = ck; });
     document.querySelectorAll('#menu [data-go="folder"]').forEach(b => { b.hidden = ck; });
+    document.querySelectorAll('#menu [data-go="check"]').forEach(b => { b.hidden = ck; });
     const hw = document.querySelector('#menu [data-go="how"]'); if (hw) hw.textContent = ck ? 'How clerk-mode works' : 'How DOCKET VIEW works';
     if ($('hearings')) $('hearings').hidden = ck;
     $('paidbtn').textContent = INST.paid ? (INST.test ? 'Paid (test unlock)' : 'Paid version') : 'Upgrade';
@@ -1226,6 +1229,7 @@
         ${ds.map(d => { const fs = files(d), on = fs.filter(([k, f]) => S.public.includes(fid(k, f)) && !(k === 'entries' && CONF_CATS.includes(catOf(f)))).length;
           return `<div class="grp"><h3>${esc(d)} <span class="small">${on} of ${fs.length} ticked as public</span></h3>${fs.length ? `<table>${fs.map(([k, f]) => { const [m, why] = pubSuggest(k, f); return `<tr><td><label><input type="checkbox" data-pub="${esc(fid(k, f))}" ${m === 'x' ? 'disabled' : S.public.includes(fid(k, f)) ? 'checked' : ''}> ${esc(f.name)}</label></td><td class="small">${k === 'index' ? 'Docket-index copy' : esc(CATS[catOf(f)])}</td><td>${pill(...SUGPILL[m])}<div class="small">${esc(why)}</div></td></tr>`; }).join('')}</table>` : '<p class="small">None yet.</p>'}
             <div class="btnrow"><button type="button" data-a="pub-export" data-d="${esc(d)}" ${on ? '' : 'disabled'}>Make a public copy (${on})…</button></div></div>`; }).join('')}</div>
+      <div class="box"><h3>Check an export</h3><p>Pick the folder of an export DOCKET VIEW made, and DOCKET VIEW says whether any file was changed, added or removed since it was made.</p><div class="btnrow"><button type="button" data-go="check">Check an export…</button></div></div>
       <div class="box"><h3>Clerk key</h3><p class="small">You'll rarely need this: the key signs every copy above.</p>${clerkKeyHTML()}</div>`);
     screenFor = 'export';
   }
