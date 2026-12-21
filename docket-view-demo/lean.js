@@ -844,7 +844,7 @@
       if (t === 'drop') onDrop(ev.payload.paths).catch(e => note(String(e)));
     });
   } catch (_) {}
-  const SHOW = {down: () => screen('Coming Down', `<div class="box"><p>Coming Down isn't built yet.${NBY}</p></div>`), up: () => screen('Going Up', `<div class="box"><p>Going Up isn't built yet.${NBY}</p></div>`), ptview: () => showPT(), inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
+  const SHOW = {down: () => screen('Coming Down', `<div class="box"><p>Coming Down isn't built yet.${NBY}</p></div>`), up: () => screen('Going Up', `<div class="box"><p>Going Up isn't built yet.${NBY}</p></div>`), ptview: () => showPT(), ptcfg: () => screen('Configure Userkeys / Set Pricing', `<div class="box"><p>Configure Userkeys / Set Pricing isn't built yet.${NBY}</p></div>`), inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
 
   // ================================================================== 0.5: Docket(s) Wizard, modes, instances, paid version
   const TAG_TAIL = ' A modern one-page docket maintainer/viewer, with sort and search functionality built-in.';
@@ -1071,8 +1071,8 @@
   const nnBar = parts => `<div class="nnbar">${parts.map(([n, cls]) => n ? `<i class="${cls}" style="width:${(n / 67 * 100).toFixed(1)}%"></i>` : '').join('')}</div>`;
   function nnCards(kind) {
     return `<div class="nncards">${['', ...NNT()].map(ty => { const v = COUNTIES.map(c => kind === 'pub' ? pubOf(c, ty) : partyOf(c, ty));
-      if (kind === 'pub') { const a = v.filter(x => x === 'in').length, b = v.filter(x => x === 'out').length, n = 67 - a - b;
-        return `<div class="nncard${ty === (kind === 'pub' ? ui2.pubType : ui2.partyType) ? ' all' : ''}"><b>${a}/67</b><span>${ty ? esc(ty) : 'All types'}, in line</span>${nnBar([[a, 'g'], [b, 'r'], [n, 'n']])}<small>${a} in line · ${b} not in line · ${n} not checked yet</small></div>`; }
+      if (kind === 'pub') { const a = 33, b = 34, n = 0; // demo: made-up totals only, no county is given a verdict
+        return `<div class="nncard${ty === (kind === 'pub' ? ui2.pubType : ui2.partyType) ? ' all' : ''}"><b>${a}/67</b><span>${ty ? esc(ty) : 'All types'}, sharing</span>${nnBar([[a, 'g'], [b, 'r'], [n, 'n']])}<small>${a} sharing · ${b} not sharing</small></div>`; }
       const d = v.filter(x => x === 'digital').length, p = v.filter(x => x === 'paper').length, n = 67 - d - p;
       return `<div class="nncard${ty === (kind === 'pub' ? ui2.pubType : ui2.partyType) ? ' all' : ''}"><b>${d + p}/67</b><span>${ty ? esc(ty) : 'All types'}, give a party both</span>${nnBar([[d, 'b'], [p, 'y'], [n, 'n']])}<small>${d} digital · ${p} paper only · ${n} not checked yet</small></div>`; }).join('')}</div>`;
   }
@@ -1086,7 +1086,7 @@
   function nnPublic() {
     const ty = ui2.pubType, show = ui2.pubShow, list = COUNTIES.filter(c => !show || pubOf(c, ty) === show);
     const cnt = k => COUNTIES.filter(c => pubOf(c, ty) === k).length;
-    return `${nnCards('pub')}<p class="small">The count shows counties in line, out of all 67. A county not checked yet is never counted as not in line: it stays grey on the bar until it's checked.</p>
+    return `${nnCards('pub')}<p class="warn">Demo: 34 not sharing and 33 sharing are made-up sample totals, not real findings about any county, and no county is named as either.</p><p class="small">The count shows counties in line, out of all 67. A county not checked yet is never counted as not in line: it stays grey on the bar until it's checked.</p>
       ${typeRow('pub', ty)}<div class="btnrow"><span class="small">Show:</span>${[['', 'Every county'], ['in', `In line (${cnt('in')})`], ['out', `Not in line (${cnt('out')})`], ['', `Not checked yet (${cnt('')})`, 'nc']].map(([k, t, x]) => `<button type="button" data-a="nn2-show" data-k="pub" data-s="${x || k}" aria-pressed="${(x || k) === (show || '')}">${t}</button>`).join('')}</div>
       <table><tr><th>County</th><th>Status</th><th>Availability</th><th>Access</th><th>Checked</th><th>Source</th></tr>${list.map(c => { const r = ty ? nnR(c, ty) : {}, st = pubOf(c, ty);
         return `<tr><td><button type="button" class="linkbtn" data-a="nn2-county" data-c="${esc(c)}">${esc(c)}</button></td><td>${pill(...PUBPILL[st])}</td><td class="small">${ty ? esc(AVAIL[r.avail || '']) : '–'}</td><td class="small">${esc(r.access || '–')}</td><td>${r.checked ? fmtDate(r.checked) : '–'}</td><td class="small">${esc(r.source || '–')}</td></tr>`; }).join('')}</table>`;
@@ -2302,6 +2302,7 @@
   // The three Clerk mode buttons. Scan Inbox and Bring files in need setup finished and a name picked.
   function showPT() {
     screen('Public Terminal View', `<div class="box"><div class="btnrow"><label>View As <select id="pt-as"><option>The Public</option><option>Userkey1</option><option>Userkey2</option><option>Userkey3</option><option>See More Recently Configured Userkey Profiles</option></select></label></div>
+      <div class="btnrow"><button type="button" data-go="ptcfg">Configure Userkeys / Set Pricing</button></div>
       <p>Public Terminal View isn't built yet.${NBY}</p></div>`);
     screenFor = 'ptview';
   }
