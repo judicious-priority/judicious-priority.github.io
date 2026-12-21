@@ -59,7 +59,7 @@
   };
   window.addEventListener('DOMContentLoaded', () => {
     const b = document.createElement('div'); b.id = 'demobanner';
-    b.innerHTML = '<b>DOCKET VIEW demo</b> · Made-up dockets and people. Nothing leaves your browser. Steps that need the desktop app show a note. <button type="button" class="demoreset" data-m="prose">Start the demo over in pro se mode</button> <button type="button" class="demoreset" data-m="client">Start the demo over in client mode</button> <button type="button" class="demoreset" data-m="clerk">Start the demo over in clerk mode</button>';
+    b.innerHTML = '<b style="flex:none"><span class="dv">DOCKET VIEW </span>demo</b><span class="note">· Made-up dockets and people. Nothing leaves your browser. Steps that need the desktop app show a note.</span><span class="lead"><span class="ll">Start the demo over in:</span><span class="ls">Start over:</span></span>' + [['prose', 'pro se'], ['client', 'client'], ['clerk', 'clerk']].map(([m, t]) => `<button type="button" class="demoreset" data-m="${m}"><span class="lng">Start the demo over in </span>${t}<span class="md"> mode</span></button>`).join('');
     document.body.prepend(b);
     // After a restart, switch to the picked mode the normal way: open the mode menu and pick it, with that mode's usual warning.
     const want = sessionStorage.getItem('dvdemo.want');
