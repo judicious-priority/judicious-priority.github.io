@@ -821,7 +821,7 @@
   }
   async function showUpdates(msg) {
     const st = await invoke('get_settings'), info = await invoke('app_info');
-    screen(clerk() ? 'Install your update' : 'Check for updates', `${msg || ''}<div class="box">
+    screen(clerk() ? 'Install your requested update' : 'Check for updates', `${msg || ''}<div class="box">
       <p>This is DOCKET VIEW ${esc(info.version)}.</p>
       <p>New versions come as zips in chat for now. A place to download updates from isn't set up yet.${NBY}</p>
       <p class="small">When there is one, put its https address here. DOCKET VIEW only installs an update signed with the project's key, and only when you press Install.</p>
@@ -889,7 +889,7 @@
     document.querySelectorAll('#menu [data-go="phone"]').forEach(b => { b.hidden = ck; });
     if ($('topexport')) $('topexport').hidden = !ck;
     if ($('cktop')) { $('cktop').hidden = !ck; document.querySelector('.topbar').hidden = ck; const mw = document.querySelector('.menuwrap'); if (mw) (ck ? $('ckmore') : document.querySelector('.topbar')).appendChild(mw); }
-    const up = document.querySelector('#menu [data-go="updates"]'); if (up) up.textContent = ck ? 'Install your update' : 'Check for updates';
+    const up = document.querySelector('#menu [data-go="updates"]'); if (up) up.textContent = ck ? 'Install your requested update' : 'Check for updates';
     document.querySelectorAll('.topbar > [data-go="wizard"]').forEach(b => { b.hidden = ck; });
     document.querySelectorAll('#menu [data-go="folder"]').forEach(b => { b.hidden = ck; });
     document.querySelectorAll('#menu [data-go="check"]').forEach(b => { b.hidden = ck; });
