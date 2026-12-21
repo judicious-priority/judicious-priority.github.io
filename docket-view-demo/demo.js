@@ -61,6 +61,11 @@
     const b = document.createElement('div'); b.id = 'demobanner';
     b.innerHTML = '<b>DOCKET VIEW demo</b> · Made-up dockets and people. Nothing leaves your browser. Steps that need the desktop app show a note. <button type="button" class="demoreset" data-m="prose">Start the demo over in pro se mode</button> <button type="button" class="demoreset" data-m="client">Start the demo over in client mode</button> <button type="button" class="demoreset" data-m="clerk">Start the demo over in clerk mode</button>';
     document.body.prepend(b);
-    b.querySelectorAll('.demoreset').forEach(x => { x.onclick = ev => { ev.stopPropagation(); try { const st = SAMPLE(); st.mode = x.dataset.m; localStorage.setItem(KEY, JSON.stringify(st)); sessionStorage.clear(); } catch (_) {} location.reload(); }; });
+    // After a restart, switch to the picked mode the normal way: open the mode menu and pick it, with that mode's usual warning.
+    const want = sessionStorage.getItem('dvdemo.want');
+    if (want) { sessionStorage.removeItem('dvdemo.want'); let n = 0; const go = () => { const mb = document.getElementById('modebtn');
+      if (!mb || !/mode/.test(mb.textContent) || ++n < 3) { if (n < 60) setTimeout(go, 150); return; }
+      mb.click(); setTimeout(() => { const p = document.querySelector(`[data-a="mode-pick"][data-m="${want}"]`); if (p) p.click(); }, 150); }; setTimeout(go, 300); }
+    b.querySelectorAll('.demoreset').forEach(x => { x.onclick = ev => { ev.stopPropagation(); try { const m = x.dataset.m, st = SAMPLE(); st.mode = m === 'prose' ? 'client' : 'prose'; localStorage.setItem(KEY, JSON.stringify(st)); sessionStorage.clear(); sessionStorage.setItem('dvdemo.want', m); } catch (_) {} location.reload(); }; });
   });
 })();
