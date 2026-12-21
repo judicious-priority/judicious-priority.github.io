@@ -846,7 +846,7 @@
       if (t === 'drop') onDrop(ev.payload.paths).catch(e => note(String(e)));
     });
   } catch (_) {}
-  const SHOW = {down: () => screen('Coming Down', `<div class="box"><p>Coming Down isn't built yet.${NBY}</p></div>`), up: () => screen('Going Up', `<div class="box"><p>Going Up isn't built yet.${NBY}</p></div>`), ptview: () => showPT(), ptcfg: () => screen('Configure Userkeys / Set Pricing', `<div class="box"><p>Configure Userkeys / Set Pricing isn't built yet.${NBY}</p></div>`), inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
+  const SHOW = {share: () => showShare(), down: () => screen('Coming Down', `<div class="box"><p>Coming Down isn't built yet.${NBY}</p></div>`), up: () => screen('Going Up', `<div class="box"><p>Going Up isn't built yet.${NBY}</p></div>`), ptview: () => showPT(), ptcfg: () => screen('Configure Userkeys / Set Pricing', `<div class="box"><p>Configure Userkeys / Set Pricing isn't built yet.${NBY}</p></div>`), inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
 
   // ================================================================== 0.5: Docket(s) Wizard, modes, instances, paid version
   const TAG_TAIL = ' A modern one-page docket maintainer/viewer, with sort and search functionality built-in.';
@@ -890,6 +890,7 @@
     document.querySelectorAll('[data-go="tags"]').forEach(b => { b.hidden = ck; });
     document.querySelectorAll('#menu [data-go="phone"]').forEach(b => { b.hidden = ck; });
     if ($('topexport')) $('topexport').hidden = !ck;
+    if ($('topshare')) $('topshare').hidden = ck;
     if ($('cktop')) { $('cktop').hidden = !ck; document.querySelector('.topbar').hidden = ck; const mw = document.querySelector('.menuwrap'); if (mw) (ck ? $('ckmore') : document.querySelector('.topbar')).appendChild(mw); }
     const up = document.querySelector('#menu [data-go="updates"]'); if (up) up.textContent = ck ? 'Install your requested update' : 'Check for updates';
     document.querySelectorAll('.topbar > [data-go="wizard"]').forEach(b => { b.hidden = ck; });
@@ -1195,6 +1196,22 @@
     screen('Export', `${msg || ''}<div class="box">${exportHTML()}</div>`);
     screenFor = 'export';
     document.querySelectorAll('details[data-ex]').forEach(d => d.addEventListener('toggle', () => { exOpen[d.dataset.ex] = d.open; }));
+  }
+  // Pro se and Client modes: Share page, three ways to convert the selected dockets.
+  async function showShare(msg) {
+    INST = await invoke('instances_info'); drawTop();
+    if (clerk()) return showClerkExport(msg);
+    EX.pubOnly = false;
+    const paid = INST.paid, btn = h => paid ? `<div class="btnrow">${h}</div>` : '';
+    const body = `<div class="box">${paid ? `<p>Pick the dockets and what to include. Everything is saved in DOCKET VIEW's folder and nothing else changes.</p>${exOpts()}` : `<p><b>Share features are part of the paid version</b></p><div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>`}</div>
+      <div class="box"><h3>Convert all selected dockets to a markdown file and an image folder</h3><p>A Markdown file (plain text that opens in Notepad) with every docket line and each file's text, and an <span class="mono">images</span> folder beside it holding a picture of each page, linked where it belongs.</p>
+        ${btn('<button type="button" class="primary" data-a="ex-md">Make the markdown file and image folder</button>')}</div>
+      <div class="box"><h3>Convert all selected dockets to an 'html' file / folder</h3><p>One .html file, or a folder of site-ready pages (an index page and one page per docket) for GitHub.</p>
+        ${btn('<button type="button" class="primary" data-a="ex-html">Make the .html file</button><button type="button" data-a="ex-site">Make the site-ready folder</button>')}</div>
+      <div class="box"><h3>Convert all selected dockets to a single pdf ${NBY}</h3><p>One PDF holding every selected docket's index and files in order.</p></div>
+      <div id="convprog"></div>`;
+    screen('Share', `${msg || ''}${body}`);
+    screenFor = 'share';
   }
   // Clerk mode: party copies (everything on that party's docket) and public copies (only files ticked public). Free.
   // DOCKET VIEW's rules list for suggesting public or confidential. A small starting set; the full list isn't built yet.
