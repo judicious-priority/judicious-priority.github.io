@@ -846,7 +846,7 @@
       if (t === 'drop') onDrop(ev.payload.paths).catch(e => note(String(e)));
     });
   } catch (_) {}
-  const SHOW = {share: () => showShare(), down: () => screen('Coming Down', `<div class="box"><p>Coming Down isn't built yet.${NBY}</p></div>`), up: () => screen('Going Up', `<div class="box"><p>Going Up isn't built yet.${NBY}</p></div>`), ptview: () => showPT(), ptcfg: () => screen('Configure Userkeys / Set Pricing', `<div class="box"><p>Configure Userkeys / Set Pricing isn't built yet.${NBY}</p></div>`), inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
+  const SHOW = {down: () => screen('Coming Down', `<div class="box"><p>Coming Down isn't built yet.${NBY}</p></div>`), up: () => screen('Going Up', `<div class="box"><p>Going Up isn't built yet.${NBY}</p></div>`), ptview: () => showPT(), ptcfg: () => screen('Configure Userkeys / Set Pricing', `<div class="box"><p>Configure Userkeys / Set Pricing isn't built yet.${NBY}</p></div>`), inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
 
   // ================================================================== 0.5: Docket(s) Wizard, modes, instances, paid version
   const TAG_TAIL = ' A modern one-page docket maintainer/viewer, with sort and search functionality built-in.';
@@ -890,7 +890,6 @@
     document.querySelectorAll('[data-go="tags"]').forEach(b => { b.hidden = ck; });
     document.querySelectorAll('#menu [data-go="phone"]').forEach(b => { b.hidden = ck; });
     if ($('topexport')) $('topexport').hidden = !ck;
-    if ($('topshare')) $('topshare').hidden = ck;
     if ($('cktop')) { $('cktop').hidden = !ck; document.querySelector('.topbar').hidden = ck; const mw = document.querySelector('.menuwrap'); if (mw) (ck ? $('ckmore') : document.querySelector('.topbar')).appendChild(mw); }
     const up = document.querySelector('#menu [data-go="updates"]'); if (up) up.textContent = ck ? 'Install your requested update' : 'Check for updates';
     document.querySelectorAll('.topbar > [data-go="wizard"]').forEach(b => { b.hidden = ck; });
@@ -915,8 +914,8 @@
     $('prosewarn').classList.add('menu');
   }
   const INSTW = () => clerk() ? {use: 'In Clerk mode, use one per party and area of law: say "Jane Doe Family Law", "Jane Doe Civil Law", "John Doe Family Law".', eg: 'Name, like Jane Doe Family Law', lock: 'More than one party or area of law is part of the paid version.'}
-    : S.mode === 'prose' ? {use: 'In Pro se mode, use one per matter of yours: say your custody dockets in one and a criminal docket in another.', eg: 'Name, like Custody or Criminal', lock: 'More than one matter is part of the paid version.'}
-    : {use: 'In Client mode, use one per client and matter: say "Smith custody" and "Smith criminal" kept apart from "Jones divorce".', eg: 'Name, like Smith custody', lock: 'More than one client or matter is part of the paid version.'};
+    : S.mode === 'prose' ? {use: 'In Pro se mode, use one per matter of yours: say your family law dockets in one and your criminal dockets in another.', eg: 'Name, like Family law or Criminal', lock: 'More than one matter is part of the paid version.'}
+    : {use: 'In Client mode, use one per client and matter: say "Smith family law", "Smith civil" and "Smith criminal" kept apart.', eg: 'Name, like Smith family law', lock: 'More than one client or matter is part of the paid version.'};
   function instMenu() {
     proseReset();
     const others = INST.list;
@@ -968,7 +967,7 @@
     const lastAll = IC.sum && IC.sum.last_all ? new Date(IC.sum.last_all.secs * 1000) : null, days = lastAll ? Math.floor((Date.now() - lastAll) / 864e5) : null;
     screen('Instances', `${msg || ''}<p>One instance per party and area of law. Open one to work on that party's dockets; nothing in the others changes.</p>
       <div class="btnrow"><input id="instq" placeholder="Search by party name or docket number" value="${esc(IC.q)}" style="flex:1;max-width:560px"><button type="button" class="primary" data-a="ic-new">+ New instance</button></div>
-      ${IC.add ? (INST.paid ? `<div class="box"><h3>New instance</h3>${icForm('new')}</div>` : `<div class="box warnbox2"><p><b>Free version: 1 instance.</b> You're using it for <b>${esc((INST.list.find(x => x.i === INST.current) || {}).name || 'Instance 1')}</b>. More instances, one per party and area of law, come with the office license ($1,000 a year, renewing every Christmas).</p><div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div></div>`) : ''}
+      ${IC.add ? (INST.paid ? `<div class="box"><h3>New instance</h3>${icForm('new')}</div>` : `<div class="box"><h3>New instance</h3>${PAIDV(icForm('new'))}</div><div class="box warnbox2"><p><b>Free version: 1 instance.</b> You're using it for <b>${esc((INST.list.find(x => x.i === INST.current) || {}).name || 'Instance 1')}</b>. More instances, one per party and area of law, come with the office license ($1,000 a year, renewing every Christmas).</p><div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div></div>`) : ''}
       <div class="btnrow"><span class="small">Area of law:</span>${['', ...AREAS, 'Other'].map(a => `<button type="button" data-a="ic-af" data-v="${esc(a)}" aria-pressed="${IC.area === a}">${a ? esc(a) : 'All'} (${counts(a)})</button>`).join('')}<span class="small" style="margin-left:auto">Sort:</span><button type="button" data-a="ic-sort" data-v="name" aria-pressed="${IC.sort === 'name'}">Party A–Z</button><button type="button" data-a="ic-sort" data-v="export" aria-pressed="${IC.sort === 'export'}">Last export</button></div>
       <div id="insttab">${icRows()}</div>
       <p class="small">${plural(INST.list.length, 'instance')} · ${INST.paid ? 'paid version' : 'free version'}. <button type="button" data-a="ic-dirs">${IC.dirs ? 'Hide folders' : 'Show folders…'}</button></p>
@@ -1054,8 +1053,8 @@
       <p class="small">Removing an instance isn't built yet.${NBY}</p></div>
       <div class="box"><h3>Back up and restore</h3>${INST.paid || clerk() ? `<p><b>Back up this instance</b> puts everything in its folder (docket-index copies, filings, saved emails and packages, labels, tags and the activity history) into one .dvbackup file, with a checksum for every file, and checks the backup after writing it. It's saved in a <span class="mono">Docket View backups</span> folder next to your instance folders. Copy it to a USB stick or another drive to keep it safe. Nothing in the instance changes.</p>
         <div class="btnrow"><button type="button" class="primary" data-a="w-backup">Back up this instance</button><button type="button" data-a="w-restore-pick">Restore from a backup…</button></div>
-        <p class="small">Restoring checks every file first, then unpacks the backup into a new instance and switches to it. It never writes over an instance you have. Backing up on a schedule, and to another drive by itself, isn't built yet.${NBY}</p><div id="bkres">${W.bk || ''}</div>` : '<p>Backing up and restoring an instance is part of the paid version.</p><div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>'}</div>
-      <div class="box"><h3>New instance</h3>${INST.paid ? `<p>DOCKET VIEW adds a new, empty instance and switches to it. Its folder is made next to the first one, the first time you add a file. Nothing in your other instances changes.</p><div class="btnrow"><input id="instname" placeholder="${esc(INSTW().eg)}" style="flex:1"><button type="button" class="primary" data-a="inst-add">Add it and switch</button></div>` : `<p>${esc(INSTW().lock)}</p><div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>`}</div>`);
+        <p class="small">Restoring checks every file first, then unpacks the backup into a new instance and switches to it. It never writes over an instance you have. Backing up on a schedule, and to another drive by itself, isn't built yet.${NBY}</p><div id="bkres">${W.bk || ''}</div>` : PAIDV(`<p><b>Back up this instance</b> puts everything in its folder into one .dvbackup file, with a checksum for every file, and checks the backup after writing it.</p><div class="btnrow"><button type="button" class="primary">Back up this instance</button><button type="button">Restore from a backup…</button></div>`) + '<div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>'}</div>
+      <div class="box"><h3>New instance</h3>${INST.paid ? `<p>DOCKET VIEW adds a new, empty instance and switches to it. Its folder is made next to the first one, the first time you add a file. Nothing in your other instances changes.</p><div class="btnrow"><input id="instname" placeholder="${esc(INSTW().eg)}" style="flex:1"><button type="button" class="primary" data-a="inst-add">Add it and switch</button></div>` : PAIDV(`<p>DOCKET VIEW adds a new, empty instance and switches to it. Nothing in your other instances changes.</p><div class="btnrow"><input placeholder="${esc(INSTW().eg)}" style="flex:1"><button type="button" class="primary">Add it and switch</button></div>`) + `<p class="small">${esc(INSTW().lock)}</p><div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>`}</div>`);
     screenFor = 'instances';
   }
   // ---------- N/N (Naughty/Nice) list: Pennsylvania's 67 county venues. Every county starts as Not checked yet,
@@ -1161,12 +1160,13 @@
 
   // ---------- Export (paid): pick dockets and what to include once, then the output
   const EX = {dockets: null, text: true, pics: true, per: 'instance', orig: true, conf: false};
-  const exOpen = {html: false, md: false};
+  // Demo only: a paid feature is shown, clearly marked, with its buttons turned off.
+  const PAIDV = h => `<div class="paidonly"><span class="paidtag">PAID VERSION ONLY</span>${h.replace(/<button (?![^>]*data-a="go-paid")/g, '<button disabled title="Paid version only" ').replace(/<input /g, '<input disabled ')}</div>`;
+  const exOpen = {html: false, md: false, pdf: false};
   function exportHTML() {
     const intro = '<p><b>Export features are part of the paid version</b></p>';
-    if (!INST.paid) return `${intro}<div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>`;
     const who = S.mode === 'prose' ? 'your' : 'your client\'s';
-    return `${intro}<p>Pick ${who} dockets and what to include, then open one of the two below. Everything is saved in DOCKET VIEW's folder and nothing else changes.</p>${exOpts()}
+    const H = `${INST.paid ? '' : intro}<p>Pick ${who} dockets and what to include, then open one of the three below. Everything is saved in DOCKET VIEW's folder and nothing else changes.</p>${exOpts()}
       <details class="nnsec" data-ex="html"${exOpen.html ? ' open' : ''}><summary><b>Export to .html file</b><span class="small">${esc(EXPORT_TAG)}</span></summary><div class="nnbody">
         <p>Text read off a scan is marked in a yellow box. Each file shows where it came from and its fingerprint (SHA-256), with a link to its original PDF when the originals go with it.</p>
         <div class="btnrow"><button type="button" class="primary" data-a="ex-html">Make the .html file</button><button type="button" data-a="ex-site">Make site-ready pages for GitHub</button></div>
@@ -1175,7 +1175,10 @@
         <p>Every docket line and each file's text, with source and fingerprint lines. Each page picture is its own image file in an <span class="mono">images</span> folder, linked where it belongs. Text read off a scan is marked as such.</p>
         <p class="small">Saving each stamp as its own picture, with the stamp's text in the picture's description, isn't built yet; each page is saved as one picture for now.${NBY}</p>
         <div class="btnrow"><button type="button" class="primary" data-a="ex-md">Make the .md file</button></div></div></details>
+      <details class="nnsec" data-ex="pdf"${exOpen.pdf ? ' open' : ''}><summary><b>Export to a single .pdf file</b> ${NBY}<span class="small">One PDF holding every selected docket's index and files in order.</span></summary><div class="nnbody">
+        <p>Making one PDF of all the selected dockets isn't built yet.${NBY}</p></div></details>
       <div id="convprog"></div>`;
+    return INST.paid ? H : PAIDV(H) + '<div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>';
   }
   function exOpts() {
     const ds = Object.keys(S.dockets).sort(); if (!EX.dockets) EX.dockets = new Set(ds);
@@ -1196,22 +1199,6 @@
     screen('Export', `${msg || ''}<div class="box">${exportHTML()}</div>`);
     screenFor = 'export';
     document.querySelectorAll('details[data-ex]').forEach(d => d.addEventListener('toggle', () => { exOpen[d.dataset.ex] = d.open; }));
-  }
-  // Pro se and Client modes: Share page, three ways to convert the selected dockets.
-  async function showShare(msg) {
-    INST = await invoke('instances_info'); drawTop();
-    if (clerk()) return showClerkExport(msg);
-    EX.pubOnly = false;
-    const paid = INST.paid, btn = h => paid ? `<div class="btnrow">${h}</div>` : '';
-    const body = `<div class="box">${paid ? `<p>Pick the dockets and what to include. Everything is saved in DOCKET VIEW's folder and nothing else changes.</p>${exOpts()}` : `<p><b>Share features are part of the paid version</b></p><div class="btnrow"><button type="button" data-a="go-paid">See the paid version</button></div>`}</div>
-      <div class="box"><h3>Convert all selected dockets to a markdown file and an image folder</h3><p>A Markdown file (plain text that opens in Notepad) with every docket line and each file's text, and an <span class="mono">images</span> folder beside it holding a picture of each page, linked where it belongs.</p>
-        ${btn('<button type="button" class="primary" data-a="ex-md">Make the markdown file and image folder</button>')}</div>
-      <div class="box"><h3>Convert all selected dockets to an 'html' file / folder</h3><p>One .html file, or a folder of site-ready pages (an index page and one page per docket) for GitHub.</p>
-        ${btn('<button type="button" class="primary" data-a="ex-html">Make the .html file</button><button type="button" data-a="ex-site">Make the site-ready folder</button>')}</div>
-      <div class="box"><h3>Convert all selected dockets to a single pdf ${NBY}</h3><p>One PDF holding every selected docket's index and files in order.</p></div>
-      <div id="convprog"></div>`;
-    screen('Share', `${msg || ''}${body}`);
-    screenFor = 'share';
   }
   // Clerk mode: party copies (everything on that party's docket) and public copies (only files ticked public). Free.
   // DOCKET VIEW's rules list for suggesting public or confidential. A small starting set; the full list isn't built yet.
