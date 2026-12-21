@@ -2,17 +2,23 @@
    made up, and nothing leaves this browser. Steps that need the desktop app show a note instead. */
 (function () {
   'use strict';
-  const KEY = 'dvdemo.state.v1';
+  const KEY = 'dvdemo.state.v2';
   const L = (id, date, text) => ({id, date, text});
   const lines1 = [L('1234-0001', '2025-03-03', 'COMPLAINT FOR CUSTODY FILED'), L('1234-0002', '2025-03-03', 'NOTICE OF CUSTODY CONFERENCE'), L('1234-0003', '2025-03-20', 'CERTIFICATE OF SERVICE'),
     L('1234-0004', '2025-04-09', 'ORDER OF COURT: INTERIM CUSTODY'), L('1234-0005', '2025-04-09', "RULE 236 NOTICE TO ALL PARTIES/ATTY'S OF RECORD"), L('1234-0006', '2025-06-12', 'ENTRY OF APPEARANCE: R. LEE, ESQ. FOR DEFENDANT'),
     L('1234-0007', '2025-08-01', 'PETITION FOR CONTEMPT'), L('1234-0008', '2025-08-22', 'ORDER SCHEDULING HEARING'), L('1234-0009', '2025-10-02', 'HEARING HELD'), L('1234-0010', '2025-11-14', 'TRANSCRIPT OF HEARING 10/2/2025 FILED')];
   const lines2 = [L('0877-0001', '2024-05-06', 'PETITION FOR PROTECTION FROM ABUSE'), L('0877-0002', '2024-05-06', 'TEMPORARY ORDER'), L('0877-0003', '2024-05-20', 'FINAL ORDER BY AGREEMENT')];
+  const lines3 = [L('0415-0001', '2023-02-14', 'COMPLAINT IN DIVORCE FILED'), L('0415-0002', '2023-03-01', 'ACCEPTANCE OF SERVICE'), L('0415-0003', '2023-06-19', 'AFFIDAVIT OF CONSENT: PLAINTIFF'),
+    L('0415-0004', '2023-06-22', 'AFFIDAVIT OF CONSENT: DEFENDANT'), L('0415-0005', '2023-07-10', 'PRAECIPE TO TRANSMIT RECORD'), L('0415-0006', '2023-07-24', 'DIVORCE DECREE')];
+  const lines4 = [L('0091-0001', '2026-01-20', 'COMPLAINT FOR CUSTODY FILED'), L('0091-0002', '2026-01-20', 'NOTICE OF CUSTODY CONFERENCE'), L('0091-0003', '2026-02-18', 'CUSTODY CONFERENCE HELD'),
+    L('0091-0004', '2026-02-18', 'ORDER OF COURT: SHARED LEGAL CUSTODY'), L('0091-0005', '2026-02-18', "RULE 236 NOTICE TO ALL PARTIES/ATTY'S OF RECORD")];
   const known = ls => ls.map(l => ({id: l.id, date: l.date, keys: [l.date + '|' + l.text.replace(/\s+/g, ' ').trim().toUpperCase()], texts: [l.text]}));
   const ef = (name, line) => ({docket: '2025-1234', folder: '2025-1234', name, dest: 'C:\\DOCKET VIEW\\2025-1234\\entries\\' + name, sha256: 'demo', bytes: 20000, added_at: '2026-12-01T12:00:00Z', line_id: line, why: 'Demo file.', source: {how: 'file', label: 'court'}});
-  const SAMPLE = () => ({format: 'docket-view/library@1', mode: 'prose', setup_dockets: ['2025-1234', '2024-0877'],
+  const SAMPLE = () => ({format: 'docket-view/library@1', mode: 'prose', setup_dockets: ['2025-1234', '2024-0877', '2023-0415', '2026-0091'],
     dockets: {'2025-1234': {docket: '2025-1234', short: '1234', next_id: 11, known: known(lines1), lines: lines1, mismatches: [], caption: 'JANE DOE v. JOHN DOE', type: 'Custody'},
-      '2024-0877': {docket: '2024-0877', short: '0877', next_id: 4, known: known(lines2), lines: lines2, mismatches: [], caption: 'SAM RIVERA v. JOHN DOE', type: 'Abuse (PFA)'}},
+      '2024-0877': {docket: '2024-0877', short: '0877', next_id: 4, known: known(lines2), lines: lines2, mismatches: [], caption: 'SAM RIVERA v. JOHN DOE', type: 'Abuse (PFA)'},
+      '2023-0415': {docket: '2023-0415', short: '0415', next_id: 7, known: known(lines3), lines: lines3, mismatches: [], caption: 'ALEX MORGAN v. CASEY MORGAN', type: 'Divorce'},
+      '2026-0091': {docket: '2026-0091', short: '0091', next_id: 6, known: known(lines4), lines: lines4, mismatches: [], caption: 'PAT LANE v. ROBIN LANE', type: 'Custody'}},
     index_files: [], entry_files: [ef('2025-1234_complaint_2025-03-03.pdf', '1234-0001'), ef('2025-1234_order_2025-04-09.pdf', '1234-0004')], line_tags: {}, activity: [{at: '2026-12-21T12:00:00Z', text: 'Demo started with made-up dockets.'}],
     office: {setup_done: true, titles: ['Prothonotary', 'First Deputy Prothonotary', 'Deputy Prothonotaries'], staff: [['A. Smith'], ['J. Smith'], ['R. Jones', 'K. Brown']],
       scanners: [{name: 'Front counter', dir: 'C:\\Scans\\Front counter', pdf: false}, {name: 'Scanner 2', dir: '', pdf: false}, {name: 'Scanner 3', dir: '', pdf: false}, {name: 'Scanner 4', dir: '', pdf: false}],
