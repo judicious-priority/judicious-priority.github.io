@@ -2301,7 +2301,7 @@
 
   // The three Clerk mode buttons. Scan Inbox and Bring files in need setup finished and a name picked.
   function showPT() {
-    screen('Public Terminal View', `<div class="box"><div class="btnrow"><label>View As <select id="pt-as"><option>The Public</option><option>Userkey1</option><option>Userkey2</option><option>Userkey3</option><option>See More Recently Configured Userkey Profiles</option></select></label></div>
+    screen('Public Terminal View', `<div class="box"><div class="btnrow"><label>View As <select id="pt-as"><option>The Court</option><option>The Public</option><option>Userkey1</option><option>Userkey2</option><option>Userkey3</option><option>See More Recently Configured Userkey Profiles</option></select></label></div>
       <div class="btnrow"><button type="button" data-go="ptcfg">Configure Userkeys / Set Pricing</button></div>
       <p>Public Terminal View isn't built yet.${NBY}</p></div>`);
     screenFor = 'ptview';
