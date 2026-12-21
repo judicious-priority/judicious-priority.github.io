@@ -59,8 +59,8 @@
   };
   window.addEventListener('DOMContentLoaded', () => {
     const b = document.createElement('div'); b.id = 'demobanner';
-    b.innerHTML = '<b>DOCKET VIEW demo</b> · Made-up dockets and people. Nothing leaves your browser. Steps that need the desktop app show a note. <button type="button" id="demoreset">Start the demo over</button>';
+    b.innerHTML = '<b>DOCKET VIEW demo</b> · Made-up dockets and people. Nothing leaves your browser. Steps that need the desktop app show a note. <button type="button" class="demoreset" data-m="prose">Start the demo over in pro se mode</button> <button type="button" class="demoreset" data-m="client">Start the demo over in client mode</button> <button type="button" class="demoreset" data-m="clerk">Start the demo over in clerk mode</button>';
     document.body.prepend(b);
-    document.getElementById('demoreset').onclick = ev => { ev.stopPropagation(); try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch (_) {} location.reload(); };
+    b.querySelectorAll('.demoreset').forEach(x => { x.onclick = ev => { ev.stopPropagation(); try { const st = SAMPLE(); st.mode = x.dataset.m; localStorage.setItem(KEY, JSON.stringify(st)); sessionStorage.clear(); } catch (_) {} location.reload(); }; });
   });
 })();
