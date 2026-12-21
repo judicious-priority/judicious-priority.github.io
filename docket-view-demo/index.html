@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOCKET VIEW demo</title>
+<meta name="claude:search" content="A click-to-try demo of DOCKET VIEW, a desktop app that keeps court docket-indexes and docket-files in order. Visitors browse made-up dockets, search docket lines, switch between Pro se, Client and Clerk mode, and try the Clerk Scan Inbox with sample scans. Steps that need the desktop app show a note.">
+<link rel="stylesheet" href="lean.css">
+<script src="demo.js"></script>
+<style>#demobanner{position:sticky;top:0;z-index:50;background:#1f5fa8;color:#fff;padding:8px 16px;font:600 14px Manrope,sans-serif}#demobanner button{margin-left:10px}#demotoast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:6px;z-index:99;font:14px Manrope,sans-serif}</style>
+</head>
+<body>
+<header class="band" id="top"><div class="wrap">
+  <div class="tlwrap">
+    <button type="button" id="tlbtn" aria-haspopup="true" aria-expanded="false" title="Mode, instance, export, upgrade and N/N list">☰</button>
+    <div class="tl" id="tlmenu" hidden aria-label="Mode, instance, export, upgrade and N/N list">
+      <div class="tlver" id="tlver">DOCKET VIEW</div>
+      <button type="button" id="modebtn">Client mode</button>
+      <button type="button" id="instbtn" aria-haspopup="true">Instance 1 ▾</button>
+      <button type="button" id="exbtn" data-go="export">Export</button>
+      <button type="button" id="paidbtn" data-go="paid">Upgrade</button>
+      <button type="button" id="nnbtn" data-go="nn">N/N list</button>
+    </div>
+  </div>
+  <nav class="topbar" aria-label="DOCKET VIEW tools">
+    <button type="button" id="ckinbox" data-go="inbox" hidden>Scan Inbox</button>
+    <button type="button" id="ckbring" data-go="bring" hidden>Bring files in</button>
+    <button type="button" id="cksetup" data-go="setup" hidden>Setup</button>
+    <button type="button" data-go="wizard">Docket(s) Wizard</button>
+    <button type="button" id="topexport" data-go="export" hidden>Export</button>
+    <button type="button" data-go="tags">Tags Manager</button>
+    <div class="menuwrap">
+      <button type="button" id="menubtn" aria-haspopup="true" aria-expanded="false" title="More">More ▾</button>
+      <div id="menu" hidden>
+        <button type="button" data-go="how">How DOCKET VIEW works</button>
+        <button type="button" data-go="activity">Activity history</button>
+        <button type="button" data-go="folder">DOCKET VIEW's folder</button>
+        <button type="button" data-go="phone">Phone sync</button>
+        <button type="button" data-go="check">Check an export</button>
+        <button type="button" data-go="updates">Check for updates</button>
+        <div id="ver" class="small"></div>
+      </div>
+    </div>
+  </nav>
+  <div id="prosewarn" hidden></div>
+  <div class="hero"><h1 class="big">DOCKET VIEW</h1>
+  <p class="sub" id="tagline">Your client's copy of the docket-index(es), your client's copies of the docket-files. A modern one-page docket maintainer/viewer, with sort and search functionality built-in.</p></div>
+  <p class="small" id="dhelp" style="margin:28px 0 0">Select one or more dockets to be displayed in the results.</p>
+  <div class="cases" id="dpills"></div>
+  <div class="small" id="ckml" hidden></div>
+  <div class="row1" id="modes" hidden><span class="small">When multiple dockets are selected, display them in the results:</span><button type="button" data-mode="dockets">Docket by docket</button><button type="button" data-mode="side">Side by side</button><button type="button" data-mode="merged">Merged by date</button></div>
+  <div id="tagfilters"></div>
+</div></header>
+<main class="band" id="main" style="padding-top:0"><div class="wrap">
+  <div class="halves" id="ctl">
+    <div class="stack">
+      <div class="dr" aria-label="Show the following date range in the results"><label>From <input type="date" id="dfrom"></label><label>To <input type="date" id="dto"></label><button type="button" id="dall" aria-pressed="true">All dates</button></div>
+      <div class="ln"><span class="small">Order by date:</span><button type="button" id="asc" aria-pressed="true">Ascending (oldest first)</button><button type="button" id="desc" aria-pressed="false">Descending (newest first)</button></div>
+    </div>
+    <div class="stack">
+      <div class="ln"><button type="button" id="exall">Expand all info</button><button type="button" id="colall">Collapse all info</button></div>
+      <div class="ln"><button type="button" id="exdoc">Expand all document entries</button><button type="button" id="coldoc">Collapse all document entries</button></div>
+    </div>
+  </div>
+  <div id="hearings"></div>
+  <div class="srch"><input id="q" type="search" placeholder="Search the docket lines: words, a date like 5/7/2018, or a line ID like 802-0015" aria-label="Search the docket lines" autocomplete="off"></div>
+  <div class="cntrow"><span class="small" id="count"></span></div>
+  <div id="list" role="list"></div>
+</div></main>
+<div id="screen" hidden></div>
+<div id="note" hidden></div>
+<script src="docket-parse.js"></script>
+<script src="pdf.min.js"></script>
+<script src="nn-data.js"></script>
+<script src="clerk-how.js"></script>
+<script src="lean.js"></script>
+</body>
+</html>

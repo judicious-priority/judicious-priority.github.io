@@ -1,0 +1,54 @@
+/* DOCKET VIEW click-to-try demo: stands in for the desktop app's own code. Everything here is
+   made up, and nothing leaves this browser. Steps that need the desktop app show a note instead. */
+(function () {
+  'use strict';
+  const KEY = 'dvdemo.state.v1';
+  const L = (id, date, text) => ({id, date, text});
+  const lines1 = [L('1234-0001', '2025-03-03', 'COMPLAINT FOR CUSTODY FILED'), L('1234-0002', '2025-03-03', 'NOTICE OF CUSTODY CONFERENCE'), L('1234-0003', '2025-03-20', 'CERTIFICATE OF SERVICE'),
+    L('1234-0004', '2025-04-09', 'ORDER OF COURT: INTERIM CUSTODY'), L('1234-0005', '2025-04-09', "RULE 236 NOTICE TO ALL PARTIES/ATTY'S OF RECORD"), L('1234-0006', '2025-06-12', 'ENTRY OF APPEARANCE: R. LEE, ESQ. FOR DEFENDANT'),
+    L('1234-0007', '2025-08-01', 'PETITION FOR CONTEMPT'), L('1234-0008', '2025-08-22', 'ORDER SCHEDULING HEARING'), L('1234-0009', '2025-10-02', 'HEARING HELD'), L('1234-0010', '2025-11-14', 'TRANSCRIPT OF HEARING 10/2/2025 FILED')];
+  const lines2 = [L('0877-0001', '2024-05-06', 'PETITION FOR PROTECTION FROM ABUSE'), L('0877-0002', '2024-05-06', 'TEMPORARY ORDER'), L('0877-0003', '2024-05-20', 'FINAL ORDER BY AGREEMENT')];
+  const known = ls => ls.map(l => ({id: l.id, date: l.date, keys: [l.date + '|' + l.text.replace(/\s+/g, ' ').trim().toUpperCase()], texts: [l.text]}));
+  const ef = (name, line) => ({docket: '2025-1234', folder: '2025-1234', name, dest: 'C:\\DOCKET VIEW\\2025-1234\\entries\\' + name, sha256: 'demo', bytes: 20000, added_at: '2026-12-01T12:00:00Z', line_id: line, why: 'Demo file.', source: {how: 'file', label: 'court'}});
+  const SAMPLE = () => ({format: 'docket-view/library@1', mode: 'prose', setup_dockets: ['2025-1234', '2024-0877'],
+    dockets: {'2025-1234': {docket: '2025-1234', short: '1234', next_id: 11, known: known(lines1), lines: lines1, mismatches: [], caption: 'JANE DOE v. JOHN DOE', type: 'Custody'},
+      '2024-0877': {docket: '2024-0877', short: '0877', next_id: 4, known: known(lines2), lines: lines2, mismatches: [], caption: 'SAM RIVERA v. JOHN DOE', type: 'Abuse (PFA)'}},
+    index_files: [], entry_files: [ef('2025-1234_complaint_2025-03-03.pdf', '1234-0001'), ef('2025-1234_order_2025-04-09.pdf', '1234-0004')], line_tags: {}, activity: [{at: '2026-12-21T12:00:00Z', text: 'Demo started with made-up dockets.'}],
+    office: {setup_done: true, titles: ['Prothonotary', 'First Deputy Prothonotary', 'Deputy Prothonotaries'], staff: [['A. Smith'], ['J. Smith'], ['R. Jones', 'K. Brown']],
+      scanners: [{name: 'Front counter', dir: 'C:\\Scans\\Front counter', pdf: false}, {name: 'Scanner 2', dir: '', pdf: false}, {name: 'Scanner 3', dir: '', pdf: false}, {name: 'Scanner 4', dir: '', pdf: false}],
+      codes: [{code: '014', meaning: 'Petition to modify custody'}, {code: '021', meaning: 'Order of court'}, {code: '036', meaning: 'Certificate of service'}],
+      backup: '\\\\backup-server\\DOCKET VIEW backups', inbox: {}, mailing: {'2025-1234': {persons: [
+        {name: 'Jane Doe', role: 'Plaintiff', addresses: [{text: '100 Sample St, Anytown, PA 00000', from: 'Confidential Information Form with petition to modify custody, 12/20/2026', good: true, conf: true}]},
+        {name: 'R. Lee, Esq.', role: 'Attorney', addresses: []},
+        {name: 'Sam Rivera', role: 'Intervenor', addresses: [{text: 'PO Box 0000, Anytown, PA 00000', from: 'Entry of appearance, 6/12/2025', good: true, acp: true}]}]}}}});
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || SAMPLE(); } catch (_) { return SAMPLE(); } };
+  const t0 = Math.floor(Date.now() / 1000) - 3600;
+  const SCANS = [{scanner: 0, name: 'scan_2025-1234_p1.jpg', modified: t0, bytes: 90000}, {scanner: 0, name: 'scan_2025-1234_p2.jpg', modified: t0 + 12, bytes: 90000}, {scanner: 0, name: 'scan_2025-1234_order.jpg', modified: t0 + 900, bytes: 90000}]
+    .map(s => ({...s, path: 'demo/' + s.name}));
+  const bytesOf = async url => new Uint8Array(await (await fetch(url)).arrayBuffer());
+  const PDFS = ['2025-1234_complaint_2025-03-03.pdf', '2025-1234_order_2025-04-09.pdf'];
+  const DESK = 'Demo: this step works in the DOCKET VIEW desktop app.';
+  function toast(t) { let n = document.getElementById('demotoast'); if (!n) { n = document.createElement('div'); n.id = 'demotoast'; document.body.appendChild(n); } n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 5000); }
+  const H = {
+    library_info: () => ({dir: 'C:\\DOCKET VIEW', default: 'C:\\DOCKET VIEW', exists: true}),
+    instances_info: () => ({current: 0, list: [{i: 0, name: 'Demo instance', dir: 'C:\\DOCKET VIEW'}], paid: false, test: false}),
+    instances_summary: () => ({list: [], backups_dir: 'DOCKET VIEW backups'}),
+    state_load: () => load(), state_save: a => { try { localStorage.setItem(KEY, JSON.stringify(a.state)); } catch (_) {} return null; },
+    get_settings: () => ({}), app_info: () => ({version: '0.6.0 (demo)'}), lib_list: () => [],
+    scan_list: () => SCANS, scan_read: async a => bytesOf(a.path), pdf_read: async a => bytesOf(a.path),
+    lib_pdf: async a => bytesOf('demo/' + (PDFS.includes(a.name) ? a.name : PDFS[1])),
+    compose_pdf: a => a.name, file_add: a => ({name: String(a.src).split(/[\\/]/).pop(), dest: 'C:\\DOCKET VIEW\\' + a.docket + '\\entries\\' + String(a.src).split(/[\\/]/).pop(), sha256: 'demo', bytes: 20000, status: 'copied'}),
+    nn_load: () => null, nn_save: () => null, clerk_key: () => null, set_update_url: () => null,
+  };
+  window.__TAURI__ = {
+    core: {invoke: async (c, a) => { if (c in H) return H[c](a || {}); toast(DESK); throw DESK; }},
+    dialog: {open: async () => { toast('Demo: picking files and folders works in the DOCKET VIEW desktop app.'); return null; }},
+    event: {listen: async () => () => {}}, webview: {getCurrentWebview: () => ({onDragDropEvent: () => {}})},
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    const b = document.createElement('div'); b.id = 'demobanner';
+    b.innerHTML = '<b>DOCKET VIEW demo</b> · Made-up dockets and people. Nothing leaves your browser. Steps that need the desktop app show a note. <button type="button" id="demoreset">Start the demo over</button>';
+    document.body.prepend(b);
+    document.getElementById('demoreset').onclick = ev => { ev.stopPropagation(); try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch (_) {} location.reload(); };
+  });
+})();
