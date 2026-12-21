@@ -1,4 +1,4 @@
-/* DOCKET VIEW 0.6.0
+/* DOCKET VIEW 0.6.4
    Main list + search, Docket(s) Wizard (all ways in), Tags Manager, modes, instances, paid version,
    activity history, how-it-works page. Everything not finished carries a NOT BUILT YET tag. */
 (() => {
@@ -18,6 +18,8 @@
 
   // Things not built yet. The same list shows on the How DOCKET VIEW works page.
   const NOT_BUILT = [
+    ['Clerk mode', 'Open-items counts on the Scan Inbox and Coming Down buttons (they show 0 for now)'],
+    ['Clerk mode', 'Coming Down, Going Up and Public Terminal View (View As)'],
     ['Clerk mode', 'Reading TIFF scans (JPG and PNG work; PDFs work with PDF mode)'],
     ['Clerk mode', "Reading the docket number, date and time, filer, standard code and entry text from a scan's caption, title and stamp (for now: docket number from the file name, time from the scan)"],
     ['Clerk mode', 'Page check: DOCKET VIEW flagging possible missing pages or pages out of order by itself, and dragging pages to reorder (the ↑ ↓ buttons and adding pages from another scan work)'],
@@ -368,7 +370,7 @@
     $('dall').setAttribute('aria-pressed', String(!ui.from && !ui.to)); $('asc').setAttribute('aria-pressed', String(!ui.desc)); $('desc').setAttribute('aria-pressed', String(ui.desc));
     ui.shown = shown; globalButtons();
     $('count').textContent = all.length ? `Showing ${plural(shown.length, 'line')} of ${all.length.toLocaleString()}${nd ? ` from ${plural(nd, 'docket')}` : ''}` : '';
-    if (!ds.length) { $('list').innerHTML = `<div class="empty"><h3>No dockets yet</h3><p>Start with the Docket(s) Wizard: enter this instance's docket numbers, then add docket-index PDFs, county email or a support paste. You can also drag files from File Explorer onto this window.</p><button type="button" class="primary" data-go="${clerk() ? 'bring' : 'wizard'}">${clerk() ? 'Bring files in' : 'Open the Docket(s) Wizard'}</button></div>`; return; }
+    if (!ds.length) { $('list').innerHTML = `<div class="empty"><h3>No dockets yet</h3><p>Start with the Docket(s) Wizard: enter this instance's docket numbers, then add docket-index PDFs, county email or a support paste. You can also drag files from File Explorer onto this window.</p><button type="button" class="primary" data-go="${clerk() ? 'bring' : 'wizard'}">${clerk() ? 'Bring Files In' : 'Open the Docket(s) Wizard'}</button></div>`; return; }
     if (!ui.dockets.size) { $('list').innerHTML = '<div class="empty">No docket picked. Pick one or more docket numbers above.</div>'; return; }
     if (!shown.length) { $('list').innerHTML = '<div class="empty">No lines match. Try fewer words, or pick more dockets.</div>'; return; }
     const cap = 600, list = shown.slice(0, cap), more = shown.length > cap ? `<p class="small">Showing the first ${cap}. Search or pick a docket to narrow the list.</p>` : '';
@@ -442,7 +444,7 @@
     const known = new Set(S.index_files.map(f => f.docket + '|' + f.name));
     const stray = DISK.filter(f => f.kind === 'index' && !S.index_files.some(x => x.folder === f.folder && x.name === f.name));
     screen('Docket-index copies and discrepancies', `
-      <div class="box"><p>Every docket-index copy in this instance, with its discrepancy check. To add more, use the Docket(s) Wizard.</p><div class="btnrow"><button type="button" class="primary" data-go="${clerk() ? 'bring' : 'wizard'}">${clerk() ? 'Bring files in' : 'Open the Docket(s) Wizard'}</button></div></div>
+      <div class="box"><p>Every docket-index copy in this instance, with its discrepancy check. To add more, use the Docket(s) Wizard.</p><div class="btnrow"><button type="button" class="primary" data-go="${clerk() ? 'bring' : 'wizard'}">${clerk() ? 'Bring Files In' : 'Open the Docket(s) Wizard'}</button></div></div>
       <div id="ipreview">${preview || ''}</div>
       <div class="box"><h3>How the discrepancy check works</h3>
         <p>When a docket has two or more copies with text, DOCKET VIEW compares each copy with the next newer one, line by line. Lines are matched by their date and wording.</p>
@@ -625,7 +627,7 @@
     const stray = DISK.filter(f => f.kind === 'entries' && !S.entry_files.some(x => x.folder === f.folder && x.name === f.name));
     screen('Docket entry files and links', `
       <div class="box"><h3>Making PDFs from court printout scans?</h3><p>Our companion app, Entry Compiler, will turn scans of court printouts into one PDF per entry.${NBY}</p></div>
-      <div class="box"><h3>Adding docket entries</h3><p>To add more, use the Docket(s) Wizard. <button type="button" data-go="${clerk() ? 'bring' : 'wizard'}">${clerk() ? 'Bring files in' : 'Open the Docket(s) Wizard'}</button></p>
+      <div class="box"><h3>Adding docket entries</h3><p>To add more, use the Docket(s) Wizard. <button type="button" data-go="${clerk() ? 'bring' : 'wizard'}">${clerk() ? 'Bring Files In' : 'Open the Docket(s) Wizard'}</button></p>
         <p>Only PDF files are accepted, one PDF per docket entry. DOCKET VIEW copies each into the docket's own folder with the file name unchanged and checks the copy matches the original exactly.</p>
         <p>It suggests the docket line from the date in the file name, and you confirm or change it before anything is saved. Reading the date from inside the PDF isn't built yet.${NBY}</p>
 
@@ -787,7 +789,7 @@
         <p><b>Instance</b> shows the instance you're in. Its bubble switches to another one, or opens Configure instances. Each instance is a separate DOCKET VIEW setup with its own folder, dockets, tags and history. More than one instance is part of the paid version.</p>
         <p><b>Export</b> opens its own page, part of the paid version, with two choices. <b>Export to .html file</b>: ${esc(EXPORT_TAG)} It can also make site-ready pages for GitHub. <b>Export to .md file</b>: a Markdown file, plain text with each page's picture saved beside it, shown in place on GitHub. Both make one file for the instance or one per docket, mark text read off a scan, and show each file's source and fingerprint, with a link to its original PDF when the originals go with it.</p>
         <p><b>Check an export</b>, in the More menu: every .html or .md export has a manifest beside it listing each file with its fingerprint. Pick the export's folder and DOCKET VIEW says whether any file was changed, is missing, or was added. These exports are never signed as coming from a court.</p>
-        <p><b>Upgrade</b> shows the paid version: more than one instance, backing up and restoring instances, and Export. $10 a year, renews every Christmas (December 25); buying after December 1 covers you through the next Christmas too.</p>
+        <p><b>Upgrade</b> shows the paid version: more than one instance, backing up and restoring instances, and Export. $10 a year in Pro se mode and $100 a year in Client mode, renewing every Christmas (December 25); buying after December 1 covers you through the next Christmas too.</p>
       </div>
       <div class="box"><p><b>Upcoming hearings</b>, above the search box, lists every docket line with a date still ahead written in it, and every line from the last year with hearing wording but no readable date. Plain ones wait for your confirm; any DOCKET VIEW isn't sure of go under Check these, each with its docket line. A hearing counts only once you confirm it.</p>
         <p><b>N/N list</b>, in the ☰ menu, shows how many of Pennsylvania's 67 county venues are in line, maintained by DOCKET VIEW and updated with the app. It has three sections: Public access (can anyone get public docket files), Party access (what format a party can get their docket files in, and whether a party has to prove their identity), and DOCKET VIEW compatibility (which county offices send signed DOCKET VIEW packages, have published their key's fingerprint, or run Clerk mode or Courthouse terminal mode). A county not checked yet is never counted against it.</p>
@@ -819,7 +821,7 @@
   }
   async function showUpdates(msg) {
     const st = await invoke('get_settings'), info = await invoke('app_info');
-    screen('Check for updates', `${msg || ''}<div class="box">
+    screen(clerk() ? 'Install your update' : 'Check for updates', `${msg || ''}<div class="box">
       <p>This is DOCKET VIEW ${esc(info.version)}.</p>
       <p>New versions come as zips in chat for now. A place to download updates from isn't set up yet.${NBY}</p>
       <p class="small">When there is one, put its https address here. DOCKET VIEW only installs an update signed with the project's key, and only when you press Install.</p>
@@ -842,13 +844,13 @@
       if (t === 'drop') onDrop(ev.payload.paths).catch(e => note(String(e)));
     });
   } catch (_) {}
-  const SHOW = {inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
+  const SHOW = {down: () => screen('Coming Down', `<div class="box"><p>Coming Down isn't built yet.${NBY}</p></div>`), up: () => screen('Going Up', `<div class="box"><p>Going Up isn't built yet.${NBY}</p></div>`), ptview: () => showPT(), inbox: () => goOffice('inbox'), bring: () => goOffice('bring'), setup: () => goOffice('setup'), phone: () => showPhone(), wizard: async () => { await loadCk(); await loadOther(); showWizard(); }, nn: () => showNN(), inst: () => showInstances(), paid: () => showPaid(), convert: () => showConvert(), index: () => showIndex(), entries: () => showEntries(), tags: () => showTags(), how: () => clerk() ? showHowClerk() : showHow(), export: () => showExport(), check: () => showCheckExport(), activity: showActivity, folder: () => showFolder(), updates: () => showUpdates()};
 
   // ================================================================== 0.5: Docket(s) Wizard, modes, instances, paid version
   const TAG_TAIL = ' A modern one-page docket maintainer/viewer, with sort and search functionality built-in.';
   const IDXW = () => { try { return localStorage.getItem('dv-indice') === '1' ? 'docket-indice(s)' : 'docket-index/indices'; } catch (_) { return 'docket-index/indices'; } };
   const TAGS = {prose: 'Your copy of the {I}, your copies of the docket(s)-files.', client: 'Your client\'s copy of the {I}, your client\'s copies of the docket(s)-files.', clerk: 'The court\'s {I} and docket(s)-files, in your office\'s custody.'};
-  const tagFor = m => TAGS[m].replace('{I}', IDXW()) + TAG_TAIL;
+  const tagFor = m => TAGS[m].replace('{I}', IDXW()) + (m === 'clerk' ? TAG_TAIL.replace('maintainer/viewer', 'maintainer/viewer/exporter') : TAG_TAIL);
   let idxClicks = 0, idxTimer = 0;
   function idxClick() {
     idxClicks++; clearTimeout(idxTimer); idxTimer = setTimeout(() => { idxClicks = 0; }, 4000);
@@ -884,7 +886,8 @@
     document.querySelectorAll('[data-go="tags"]').forEach(b => { b.hidden = ck; });
     document.querySelectorAll('#menu [data-go="phone"]').forEach(b => { b.hidden = ck; });
     if ($('topexport')) $('topexport').hidden = !ck;
-    ['ckinbox', 'ckbring', 'cksetup'].forEach(id => { if ($(id)) $(id).hidden = !ck; });
+    if ($('cktop')) { $('cktop').hidden = !ck; document.querySelector('.topbar').hidden = ck; const mw = document.querySelector('.menuwrap'); if (mw) (ck ? $('ckmore') : document.querySelector('.topbar')).appendChild(mw); }
+    const up = document.querySelector('#menu [data-go="updates"]'); if (up) up.textContent = ck ? 'Install your update' : 'Check for updates';
     document.querySelectorAll('.topbar > [data-go="wizard"]').forEach(b => { b.hidden = ck; });
     document.querySelectorAll('#menu [data-go="folder"]').forEach(b => { b.hidden = ck; });
     const hw = document.querySelector('#menu [data-go="how"]'); if (hw) hw.textContent = ck ? 'How clerk-mode works' : 'How DOCKET VIEW works';
@@ -897,7 +900,7 @@
   }
   // Switching to Pro se mode takes 14 clicks in all, with the warning showing from the first one.
   const pw = {left: 0, t: 0};
-  function proseReset() { pw.left = 0; clearTimeout(pw.t); $('prosewarn').hidden = true; $('prosewarn').innerHTML = ''; }
+  function proseReset() { pw.left = 0; pw.tg = null; clearTimeout(pw.t); $('prosewarn').hidden = true; $('prosewarn').innerHTML = ''; }
   function modeMenu() {
     if (pw.left) return proseClick();
     const cur = S.mode || 'client';
@@ -905,7 +908,7 @@
     $('prosewarn').innerHTML = `<b>Switch to:</b>${[['prose', 'Pro se mode', 'You manage your own docket(s).'], ['client', 'Client mode', 'An attorney managing a client\'s docket(s).'], ['clerk', 'Clerk mode', 'A clerk\'s office: drag files in, DOCKET VIEW files them by docket, and makes signed packages for parties.']].map(([k, t, d]) => k === cur ? `<button type="button" class="cur" disabled title="The mode you're in now">✓ ${t} <span>(current)</span></button>` : `<button type="button" data-a="mode-pick" data-m="${k}" title="${esc(d)}">${t}</button>`).join('')}<button type="button" disabled title="Public Courthouse Terminal Mode: DOCKET VIEW on a clerk's office's public computers">Courthouse terminal mode ${NBY}</button><button type="button" data-a="prose-no">Cancel</button>`;
     $('prosewarn').classList.add('menu');
   }
-  const INSTW = () => clerk() ? {use: 'In Clerk mode, use one per party and area of law: say "Jane Doe Family Law", "Jane Doe Criminal Law", "John Doe Family Law".', eg: 'Name, like Jane Doe Family Law', lock: 'More than one party or area of law is part of the paid version.'}
+  const INSTW = () => clerk() ? {use: 'In Clerk mode, use one per party and area of law: say "Jane Doe Family Law", "Jane Doe Civil Law", "John Doe Family Law".', eg: 'Name, like Jane Doe Family Law', lock: 'More than one party or area of law is part of the paid version.'}
     : S.mode === 'prose' ? {use: 'In Pro se mode, use one per matter of yours: say your custody dockets in one and a criminal docket in another.', eg: 'Name, like Custody or Criminal', lock: 'More than one matter is part of the paid version.'}
     : {use: 'In Client mode, use one per client and matter: say "Smith custody" and "Smith criminal" kept apart from "Jones divorce".', eg: 'Name, like Smith custody', lock: 'More than one client or matter is part of the paid version.'};
   function instMenu() {
@@ -914,16 +917,21 @@
     $('prosewarn').hidden = false; $('prosewarn').classList.add('menu');
     $('prosewarn').innerHTML = `<b>Switch to:</b>${others.length ? others.map(x => x.i === INST.current ? `<button type="button" class="cur" disabled title="The instance you're in now">✓ <b>${esc(x.name)}</b> <span>(current)</span></button>` : INST.paid ? `<button type="button" data-a="inst-go" data-i="${x.i}"><b>${esc(x.name)}</b></button>` : `<button type="button" data-a="go-paid" title="More than one instance is part of the paid version"><b>${esc(x.name)}</b><span>🔒 ${esc(INSTW().lock)}</span></button>`).join('') : '<span class="small">No other instances yet.</span>'}<button type="button" data-a="inst-config">Configure instances</button><button type="button" data-a="prose-no">Cancel</button>`;
   }
-  function proseClick() {
+  // Switching to Clerk mode takes 3 clicks in all, with its own warning.
+  function proseClick(tg) {
     $('prosewarn').classList.remove('menu');
-    pw.left = pw.left ? pw.left - 1 : 13;
+    if (tg) pw.tg = tg; pw.tg = pw.tg || 'prose';
+    pw.left = pw.left ? pw.left - 1 : (pw.tg === 'clerk' ? 4 : 13);
     clearTimeout(pw.t); pw.t = setTimeout(proseReset, 30000);
-    if (pw.left <= 0) { proseReset(); setMode('prose'); return; }
+    if (pw.left <= 0) { const m = pw.tg; proseReset(); setMode(m); return; }
+    if (pw.tg === 'clerk') { $('prosewarn').hidden = false; $('prosewarn').innerHTML = `<div class="pwbig">Clerk mode is only available in court installs and demo mode</div><button type="button" class="pwgo" data-a="prose-click">CLICK AGAIN TO ENTER CLERK MODE (${pw.left})</button><button type="button" data-a="prose-no">Stay in ${{prose: 'Pro se', client: 'Client', clerk: 'Clerk'}[S.mode || 'client']} mode</button>`; return; }
     $('prosewarn').hidden = false;
     $('prosewarn').innerHTML = `<div class="pwbig">THIS IS NOT LEGAL ADVICE CONSULT AN ATTORNEY</div><button type="button" class="pwgo" data-a="prose-click">CLICK AGAIN TO ENTER PRO SE MODE (${pw.left})</button><button type="button" data-a="prose-no">Stay in ${{prose: 'Pro se', client: 'Client', clerk: 'Clerk'}[S.mode || 'client']} mode</button>`;
   }
 
-  const AREAS = ['Family', 'Criminal', 'Civil', 'Orphans\' Court'];
+  const AREAS_ALL = ['Family', 'Criminal', 'Civil', 'Orphans\' Court'];
+  // Criminal dockets are kept on the state's own system, so Clerk mode leaves Criminal out.
+  const AREAS = new Proxy([], {get: (_, k) => { const a = clerk() ? AREAS_ALL.filter(x => x !== 'Criminal') : AREAS_ALL; const v = a[k]; return typeof v === 'function' ? v.bind(a) : v; }});
   const IC = {q: '', area: '', sort: 'name', add: false, party: '', newArea: 'Family', other: '', ren: null, dirs: false, sum: null, rs: null};
   const splitName = n => { for (const a of AREAS) if (n.endsWith(` ${a} Law`)) return [n.slice(0, -(a.length + 5)), a]; const m = n.match(/^(.*) (\S[^ ]*) Law$/); return m ? [m[1], 'Other', m[2]] : [n, 'Other', '']; };
   const areaOf = n => splitName(n)[1];
@@ -1132,13 +1140,13 @@
     const ck = clerk(), mname = {prose: 'Pro se mode', client: 'Client mode', clerk: 'Clerk mode'}[S.mode === 'prose' ? 'prose' : ck ? 'clerk' : 'client'];
     const until = () => { const d = new Date(), y = d.getMonth() === 11 && d.getDate() > 1 ? d.getFullYear() + 1 : d.getFullYear(); return 'December 25, ' + y; };
     screen(ck ? 'DOCKET VIEW office license' : 'DOCKET VIEW paid version', `${msg || ''}<div class="box"><h3>What the ${ck ? 'office license' : 'paid version'} adds in ${mname}</h3>${ck ? `<ul>
-      <li><b>More than one instance:</b> one per party and area of law, like "Jane Doe Family Law" and "John Doe Criminal Law", switched from the Instance button in the ☰ menu.</li>
+      <li><b>More than one instance:</b> one per party and area of law, like "Jane Doe Family Law" and "John Doe Civil Law", switched from the Instance button in the ☰ menu.</li>
       <li><b>Backups:</b> backing up and restoring instances, to a folder you pick, best kept on a different server.</li></ul>
       <p>One license covers all offices in the courthouse &amp; any extensions of such, on any number of computers. Party-Shares, Court-Shares and Public-Shares are included at no extra cost. Without a license: no multiple Instance-Profiles and no backups.</p>` : `<ul>
       <li><b>More than one instance:</b> separate, fresh DOCKET VIEW setups, one per matter or per client, switched from the Instance button in the ☰ menu.</li>
       <li><b>Back up and restore an instance:</b> one checked backup file of everything in an instance, and restoring it as a new instance, on this PC or another.</li>
       <li><b>Export</b> (in the ☰ menu): an .html file (${esc(EXPORT_TAG)}), with site-ready pages for GitHub as an option, or an .md file (plain text with images).</li></ul>`}</div>
-      <div class="box"><h3>Buying</h3><p>${ck ? 'Get the office license: $1,000 a year, renewing every Christmas. Buy after December 1 and it covers you through next Christmas too.' : 'Get the paid version: $10 a year, renewing every Christmas. Buy after December 1 and it covers you through next Christmas too.'}</p>
+      <div class="box"><h3>Buying</h3><p>${ck ? 'Get the office license: $1,000 a year, renewing every Christmas. Buy after December 1 and it covers you through next Christmas too.' : `Get the paid version: ${S.mode === 'prose' ? '$10' : '$100'} a year, renewing every Christmas. Buy after December 1 and it covers you through next Christmas too.`}</p>
         <div class="btnrow"><button type="button" class="primary" disabled>${ck ? 'Buy the office license' : 'Buy the paid version'}</button>${NBY}</div></div>
       <div class="box"><h3>License key</h3>${INST.paid ? `${INST.test ? '<p class="warn">Test unlock is on. It lets you try the paid features now, and it will be removed before release.</p>' : `<p class="ok">${ck ? 'Office license' : 'Paid version'} active, through ${until()}.</p>`}<div class="btnrow">${ck ? '' : '<button type="button" class="primary" data-a="convert">Open Export…</button>'}<button type="button" data-a="go-inst">Instances…</button>${INST.test ? '<button type="button" data-a="test-off">Turn off test unlock</button>' : ''}</div>`
         : `<p>Already bought it? Enter the license key you received from DOCKET VIEW.</p><div class="btnrow"><input id="lkey" placeholder="License key" style="flex:1"><button type="button" data-a="lkey">Unlock</button></div><p class="small">Checking a real license key isn't built yet.${NBY}</p>`}</div>`);
@@ -1209,8 +1217,10 @@
     const fid = (k, f) => `${k}|${f.docket}|${f.name}`;
     const files = d => [...S.index_files.filter(f => f.docket === d).map(f => ['index', f]), ...S.entry_files.filter(f => f.docket === d).map(f => ['entries', f])];
     screen('Export', `${msg || ''}<div id="ipreview"></div>
-      <div class="box"><h3>Party copies</h3><p>A party copy is a single .dvpkg file holding everything on that party's docket, signed with this office's key. Give it to the party by email. They add it in their DOCKET VIEW under 'Package from the clerk's office', which checks that nothing was changed.</p>
+      <div class="box"><h3>Court copies ${NBY}</h3><p>A court copy will hold everything on a docket, confidential addresses included, signed with this office's key, made by an official for the court.</p></div>
+      <div class="box"><h3>Party / client copies</h3><p>A party copy is a single .dvpkg file holding everything on that party's docket, signed with this office's key. Give it to the party by email. They add it in their DOCKET VIEW under 'Package from the clerk's office', which checks that nothing was changed.</p>
         ${ds.length ? ds.map(d => `<div class="btnrow"><b>${esc(d)}</b> <span class="small">${plural(files(d).length, 'file')}</span><button type="button" class="primary" data-a="w-export" data-d="${esc(d)}">Make a party copy…</button></div>`).join('') : '<p class="small">No dockets in this instance yet.</p>'}</div>
+      <div class="box"><h3>Party (w/ abuse-confidentiality redaction) ${NBY}</h3><p>A party copy with abuse-confidentiality redaction applied, for a party who isn't entitled to another person's confidential details.</p></div>
       <div class="box"><h3>Public copies</h3><p>A public copy holds only the files you tick as public. Nothing is ticked to start. DOCKET VIEW suggests which files are confidential and which are public based on Pennsylvania's public access rules and statutes (current to ${fmtDate(PUB_RULES.current_to)}) and any sealing orders it finds on the docket, but the final call is yours.</p>
         <details class="small"><summary>The rules list DOCKET VIEW uses</summary><ul>${PUB_RULES.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul><p>This is a starting set. The full list of Pennsylvania's rules and statutes, with extra lines for each county, isn't built yet.${NBY}</p></details>
         ${ds.map(d => { const fs = files(d), on = fs.filter(([k, f]) => S.public.includes(fid(k, f)) && !(k === 'entries' && CONF_CATS.includes(catOf(f)))).length;
@@ -1413,7 +1423,7 @@
   const srcText = it => it.origin === 'scan' ? 'Assembled from your scans' : it.src === 'pkg' ? `Clerk's package, key ${it.p.r.fingerprint.slice(0, 9)}…` : it.origin === 'office' ? 'This clerk\'s office' : it.src === 'mail' ? `Email from ${it.m.from_name || it.m.from}${it.m.date ? ', ' + fmtDate(it.m.date.slice(0, 10)) : ''}` : it.src === 'paste' ? 'Pasted from the DRS website' : it.origin === 'court' ? 'Court file, added by hand' : 'Your own copy';
   const labelOf = it => it.origin === 'scan' ? 'scan' : it.src === 'pkg' ? ((S.trusted_keys || []).includes(it.p.r.fingerprint) ? 'clerkok' : 'clerk') : it.origin === 'office' ? 'office' : it.src === 'mail' ? it.sig : it.src === 'paste' ? 'paste' : it.origin === 'court' ? 'court' : 'copy';
 
-  const WT = () => clerk() ? 'Bring files in' : 'Docket(s) Wizard';
+  const WT = () => clerk() ? 'Bring Files In' : 'Docket(s) Wizard';
   function wizStepsBar() { if (clerk()) return ''; return `<div class="steps">${STEPS.map((s, i) => `<span class="${i + 1 === W.step ? 'on' : i + 1 < W.step ? 'done' : ''}">${i + 1 < W.step ? '✓ ' : ''}${i + 1} ${s}</span>`).join('')}</div>`; }
   function wizSetup() {
     const cur = LIST().length ? LIST() : Object.keys(S.dockets).sort().slice(0, 6);
@@ -1530,8 +1540,8 @@
       ${card('email', '3. County email', 'Official, and signed by the sender: email from mercercountypa.gov (other domains in the options), with the signature checked on this PC.')}
       ${card('paste', '4. Support paste', 'From the DRS website, unsigned. A Domestic-Relations-Section (child support) docket-index.')}
       ${card('court', '5. Court files, added by hand', 'Official but unsigned: PDFs the prothonotary or court reporter gave you, labelled on your word.')}
-      ${card('scans', '6. Assemble scans (last resort)', 'Your scanned pages of a court printout, put together into one PDF, kept exactly as scanned.')}
-      ${card('copy', '7. Your own copies', 'Least official: any other PDF, kept as your copy.')}</div>
+      ${card('scans', '6. Assemble scans (last resort)', 'Your scanned pages of a court printout, put together into one PDF, kept exactly as scanned, labelled on your word.')}
+      ${card('copy', '7. Your own copies', 'Least official: any other PDF, kept as your copy, labelled on your word.')}</div>
       <p class="small">From most official to least. Each file is labelled to match, so you can always tell where it came from.</p>`;
     // Each picked way in gets its panel below, always in card order (1 to 7), whatever order they were picked in.
     const P = {}; let st = h.length; const cut = k => { P[k] = h.slice(st); h = h.slice(0, st); };
@@ -2093,7 +2103,7 @@
     if (t.id === 'modebtn') { modeMenu(); return; }
     if (t.id === 'instbtn') { instMenu(); return; }
     if (t.dataset.a === 'prose-click') { proseClick(); return; }
-    if (t.dataset.a === 'mode-pick') { const m = t.dataset.m; if (m === 'prose') { proseReset(); proseClick(); } else { proseReset(); setMode(m); } return; }
+    if (t.dataset.a === 'mode-pick') { const m = t.dataset.m; if (m === 'prose' || m === 'clerk') { proseReset(); proseClick(m); } else { proseReset(); setMode(m); } return; }
     if (t.dataset.a === 'prose-no') { proseReset(); return; }
     if (t.hasAttribute('data-close')) { closeScreen(); return; }
     if (t.classList.contains('sum')) { const k = t.parentElement.dataset.k; tog(k, 't'); redrawRows(new Set([k])); return; }
@@ -2290,6 +2300,11 @@
   function dupScanners(O) { const out = {}; O.scanners.forEach((s, k) => { if (!s.dir) return; const j = O.scanners.findIndex(x => x.dir && x.dir.toLowerCase() === s.dir.toLowerCase()); if (j !== k) out[k] = j; }); return out; }
 
   // The three Clerk mode buttons. Scan Inbox and Bring files in need setup finished and a name picked.
+  function showPT() {
+    screen('Public Terminal View', `<div class="box"><div class="btnrow"><label>View As <select id="pt-as"><option>The Public</option><option>Userkey1</option><option>Userkey2</option><option>Userkey3</option><option>See More Recently Configured Userkey Profiles</option></select></label></div>
+      <p>Public Terminal View isn't built yet.${NBY}</p></div>`);
+    screenFor = 'ptview';
+  }
   async function goOffice(target) {
     const O = OFF(); OS.ml = null;
     if (target === 'setup') return officeSetup();
@@ -2304,7 +2319,10 @@
     el.hidden = false; el.innerHTML = `Mailing list: ${Object.keys(S.dockets).sort().map(d => `<button type="button" data-a="of-ml" data-d="${esc(d)}">${esc(d)}</button>`).join(' ')}`;
   }
 
+  const OTH = O => { if (!Array.isArray(O.others2)) O.others2 = [0, 1, 2].map(() => ({title: '', names: []})); return O.others2; };
+  const grabOth = O => OTH(O).forEach((r, k) => { if ($('of-ot' + k)) { r.title = val('of-ot' + k).trim(); r.names = val('of-on' + k).split('\n').map(x => x.trim()).filter(Boolean); } });
   function officeSetup() {
+    grabOth(OFF());
     const O = OFF(), dup = dupScanners(O), lib = (LIB && LIB.dir) || '';
     const bh = hostOf(O.backup), lh = hostOf(lib);
     const typed = O.titles.map((_, k) => $('of-st' + k) ? $('of-st' + k).value.split('\n').map(x => x.trim()).filter(Boolean) : O.staff[k]);
@@ -2324,16 +2342,19 @@
           <td>${OS.edit['sc' + k] ? `<button type="button" data-a="of-scn-ok" data-k="${k}">Save name</button>` : `<button type="button" data-a="of-scn" data-k="${k}">✎ Rename</button>`}</td>
           <td class="mono ${dup[k] != null ? 'flag' : ''}">${esc(s.dir || 'Not picked yet')}${dup[k] != null ? `<div class="flag small">Same folder as ${esc(O.scanners[dup[k]].name)}</div>` : ''}</td>
           <td><button type="button" data-a="of-scdir" data-k="${k}">Choose folder…</button></td><td><label><input type="checkbox" data-a="of-pdfmode" data-k="${k}" ${s.pdf ? 'checked' : ''}> On</label></td></tr>`).join('')}</table></div>
-      <div class="box"><h3>4. Who works here</h3><p class="small">Home rule counties can rename each title to match their own positions. One name per line.</p>
-        <table><tr><th>Title</th><th></th><th>Names</th></tr>${O.titles.map((t, k) => `<tr><td>${OS.edit['ti' + k] ? `<input id="of-ti${k}" value="${esc(t)}">` : `<b>${esc(t)}</b>`}</td>
-          <td>${OS.edit['ti' + k] ? `<button type="button" data-a="of-ti-ok" data-k="${k}">Save title</button>` : `<button type="button" data-a="of-ti" data-k="${k}">✎ Rename title</button>`}</td>
-          <td><textarea id="of-st${k}" data-a="of-st" rows="${Math.max(2, typed[k].length + 1)}" style="width:100%">${esc(typed[k].join('\n'))}</textarea></td></tr>`).join('')}</table>
-        <div class="btnrow"><button type="button" data-a="of-staff">Save names</button></div></div>
-      <div class="box"><h3>5. Standard codes</h3><p class="small">These are your office's own codes. DOCKET VIEW suggests one for each new entry.</p>
+      <div class="box"><h3>4. Standard codes</h3><p class="small">These are your office's own codes. DOCKET VIEW suggests one for each new entry.</p>
         ${O.codes.length ? `<table><tr><th>Code</th><th>Meaning</th><th></th></tr>${O.codes.map((c, k) => OS.edit['co' + k] ? `<tr><td><input id="of-cc${k}" value="${esc(c.code)}" size="6"></td><td><input id="of-cm${k}" value="${esc(c.meaning)}" style="width:100%"></td><td><button type="button" data-a="of-code-ok" data-k="${k}">Save</button></td></tr>`
           : `<tr><td class="mono">${esc(c.code)}</td><td>${esc(c.meaning)}</td><td><button type="button" data-a="of-code-ed" data-k="${k}">Edit</button> <button type="button" data-a="of-code-rm" data-k="${k}">Remove</button></td></tr>`).join('')}</table>` : '<p class="small">No codes yet.</p>'}
         <div class="btnrow"><button type="button" data-a="of-code-add">+ Add code</button><button type="button" data-a="of-code-imp">Import list</button></div>
         <p class="small">Import list reads a .txt or .csv file with one code per line: the code, then a comma or tab, then its meaning.</p></div>
+      <div class="box"><h3>5. Who works here</h3><p class="small">Home rule counties can rename each title to match their own positions. One name per line.</p>
+        <table><tr><th>Title</th><th></th><th>Names</th></tr>${O.titles.map((t, k) => `<tr><td>${OS.edit['ti' + k] ? `<input id="of-ti${k}" value="${esc(t)}">` : `<b>${esc(t)}</b>`}</td>
+          <td>${OS.edit['ti' + k] ? `<button type="button" data-a="of-ti-ok" data-k="${k}">Save title</button>` : `<button type="button" data-a="of-ti" data-k="${k}">✎ Rename title</button>`}</td>
+          <td><textarea id="of-st${k}" data-a="of-st" rows="${Math.max(2, typed[k].length + 1)}" style="width:100%">${esc(typed[k].join('\n'))}</textarea></td></tr>`).join('')}</table>
+        <div class="btnrow"><button type="button" data-a="of-staff">Save names</button></div></div>
+      <div class="box"><h3>6. Who else works here (who has access to 'Coming Down' &amp; 'Going Up')</h3>
+        <table><tr><th>Title</th><th>Names</th></tr>${OTH(O).map((r, k) => `<tr><td><input id="of-ot${k}" data-a="of-st" value="${esc(r.title)}"></td><td><textarea id="of-on${k}" data-a="of-st" rows="${Math.max(2, r.names.length + 1)}" style="width:100%">${esc(r.names.join('\n'))}</textarea></td></tr>`).join('')}</table>
+        <div class="btnrow"><button type="button" data-a="of-else">Save names</button></div></div>
       <div class="box"><p class="small">One license covers all offices in the courthouse &amp; any extensions of such, on any number of computers.</p>
         <div class="btnrow"><button type="button" class="primary" data-a="of-finish" ${blockers.length ? 'disabled' : ''}>${O.setup_done ? 'Save setup' : 'Finish setup'}</button></div>
         ${blockers.map(b => `<p class="small flag">${b}</p>`).join('')}</div>`);
@@ -2545,6 +2566,7 @@
       if (a === 'of-scn-ok') { const n = val('of-scn' + k).trim(); if (n) { await offLog(`Scanner renamed from "${O.scanners[k].name}" to "${n}"`); O.scanners[k].name = n; } delete OS.edit['sc' + k]; return officeSetup(); }
       if (a === 'of-ti') { OS.edit['ti' + k] = 1; return officeSetup(); }
       if (a === 'of-ti-ok') { const n = val('of-ti' + k).trim(); if (n) { await offLog(`Title renamed from "${O.titles[k]}" to "${n}"`); O.titles[k] = n; } delete OS.edit['ti' + k]; return officeSetup(); }
+      if (a === 'of-else') { grabOth(O); await offLog('Names under "Who else works here" saved'); OS.msg = '<p class="ok">Names saved.</p>'; return officeSetup(); }
       if (a === 'of-staff') { O.staff = O.titles.map((_, j) => val('of-st' + j).split('\n').map(x => x.trim()).filter(Boolean)); await offLog('Names under "Who works here" saved'); OS.msg = '<p class="ok">Names saved.</p>'; return officeSetup(); }
       if (a === 'of-code-add') { O.codes.push({code: '', meaning: ''}); OS.edit['co' + (O.codes.length - 1)] = 1; return officeSetup(); }
       if (a === 'of-code-ed') { OS.edit['co' + k] = 1; return officeSetup(); }
@@ -2553,7 +2575,7 @@
       if (a === 'of-code-imp') { const r = await T.dialog.open({multiple: false, directory: false, filters: [{name: 'Code list', extensions: ['txt', 'csv', 'TXT', 'CSV']}]}); const path = r && (typeof r === 'string' ? r : r.path); if (!path) return;
         const raw = await invoke('text_read', {path}); let n = 0; raw.split(/\r?\n/).forEach(l => { const m = l.match(/^\s*"?([^,\t"]+)"?\s*[,\t]\s*"?(.*?)"?\s*$/); if (m && m[1].trim() && !/^code$/i.test(m[1].trim())) { const c = m[1].trim(); O.codes = O.codes.filter(x => x.code !== c); O.codes.push({code: c, meaning: m[2].trim()}); n++; } });
         await offLog(`Imported ${plural(n, 'standard code')} from ${path.split(/[\\/]/).pop()}`); OS.msg = `<p class="ok">Imported ${plural(n, 'code')}.</p>`; return officeSetup(); }
-      if (a === 'of-finish') { O.staff = O.titles.map((_, j) => $('of-st' + j) ? val('of-st' + j).split('\n').map(x => x.trim()).filter(Boolean) : O.staff[j]); const first = !O.setup_done; O.setup_done = true; await offLog(first ? 'Setup finished' : 'Setup saved'); if (!WHO) { OS.after = OS.after || 'inbox'; return whoPicker(); } return afterSetup(); }
+      if (a === 'of-finish') { grabOth(O); O.staff = O.titles.map((_, j) => $('of-st' + j) ? val('of-st' + j).split('\n').map(x => x.trim()).filter(Boolean) : O.staff[j]); const first = !O.setup_done; O.setup_done = true; await offLog(first ? 'Setup finished' : 'Setup saved'); if (!WHO) { OS.after = OS.after || 'inbox'; return whoPicker(); } return afterSetup(); }
       if (a === 'of-who') { const c = document.querySelector('input[name="of-who"]:checked'); if (!c) return; WHO = OS.who[Number(c.value)]; sessionStorage.setItem('dv.who', JSON.stringify(WHO)); await offLog(`${WHO.name} started using DOCKET VIEW`); return afterSetup(); }
       if (a === 'of-switch') { WHO = null; sessionStorage.removeItem('dv.who'); OS.after = 'inbox'; return whoPicker(); }
       if (a === 'of-refresh') return inboxScreen();

@@ -34,7 +34,7 @@
     instances_info: () => ({current: 0, list: [{i: 0, name: 'Demo instance', dir: 'C:\\DOCKET VIEW'}], paid: false, test: false}),
     instances_summary: () => ({list: [], backups_dir: 'DOCKET VIEW backups'}),
     state_load: () => load(), state_save: a => { try { localStorage.setItem(KEY, JSON.stringify(a.state)); } catch (_) {} return null; },
-    get_settings: () => ({}), app_info: () => ({version: '0.6.0 (demo)'}), lib_list: () => [],
+    get_settings: () => ({}), app_info: () => ({version: '0.6.4 (demo)'}), lib_list: () => [],
     scan_list: () => SCANS, scan_read: async a => bytesOf(a.path), pdf_read: async a => bytesOf(a.path),
     lib_pdf: async a => bytesOf('demo/' + (PDFS.includes(a.name) ? a.name : PDFS[1])),
     compose_pdf: a => a.name, file_add: a => ({name: String(a.src).split(/[\\/]/).pop(), dest: 'C:\\DOCKET VIEW\\' + a.docket + '\\entries\\' + String(a.src).split(/[\\/]/).pop(), sha256: 'demo', bytes: 20000, status: 'copied'}),

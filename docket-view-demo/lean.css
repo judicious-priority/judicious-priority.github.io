@@ -238,3 +238,8 @@ details.nnsec>summary::-webkit-details-marker{display:none}
 .othumbimg img,.othumbimg canvas{width:130px;border:1px solid #b8c0c8;background:#fff;display:block}
 .btnrow.tight{gap:3px;margin:4px 0}.btnrow.tight button{padding:2px 7px;font-size:12px}
 #ckml{margin:10px 0 0}#ckml button{margin:2px 4px 2px 0}
+.cktop{display:flex;justify-content:center;align-items:flex-start;position:relative;flex-wrap:nowrap;padding-right:10px}
+.cktop .ckg{display:flex;gap:6px}.cktop .ckg+.ckg{margin-left:40px}.cktop .ckg.ckex{position:absolute;right:0;top:0;margin:0;flex-direction:column;gap:9px;width:130px}
+.cktop button{min-width:0;white-space:nowrap}.cktop .ckex button{width:130px}.cktop .menuwrap>button{min-width:0}
+.cnt{display:inline-block;margin-left:7px;background:#c0262d;color:#fff;font:800 11px/15px Manrope,sans-serif;border-radius:8px;padding:0 6px;vertical-align:1px}
+@media (max-width:1100px){.cktop{flex-wrap:wrap;gap:10px}.cktop .ckg+.ckg{margin-left:0}.cktop .ckg.ckex{position:static;flex-direction:row;width:auto}.cktop .ckex button{width:130px}}
