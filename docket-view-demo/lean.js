@@ -806,7 +806,9 @@
   }
 
   function showActivity() {
-    screen('Activity history', `<p class="small">Everything DOCKET VIEW did, newest first.</p>${S.activity.length ? `<table><tr><th>When</th><th>What happened</th></tr>${S.activity.slice().reverse().map(a => `<tr><td class="small">${esc(new Date(a.at).toLocaleString())}</td><td>${esc(a.text)}</td></tr>`).join('')}</table>` : '<p>Nothing yet.</p>'}`);
+    screen('Activity history', `<p class="small">Everything DOCKET VIEW did, newest first.</p>${S.activity.length ? `<table><tr><th>When</th><th>What happened</th></tr>${S.activity.slice().reverse().map(a => `<tr><td class="small">${esc(new Date(a.at).toLocaleString())}</td><td>${esc(a.text)}</td></tr>`).join('')}</table>` : '<p>Nothing yet.</p>'}
+      <h3>Backup activity history ${NBY}</h3>${(() => { const bk = S.activity.filter(a => /^(Backed up|The backup is at|Restored)/.test(a.text)).reverse();
+        return `<p class="small">Backups and restores of this instance, newest first. A full backup log of its own is not built yet; for now this lists the backup lines from the Activity history above.</p>${bk.length ? `<table><tr><th>When</th><th>What happened</th></tr>${bk.map(a => `<tr><td class="small">${esc(new Date(a.at).toLocaleString())}</td><td>${esc(a.text)}</td></tr>`).join('')}</table>` : '<p>No backups yet.</p>'}`; })()}`);
     screenFor = 'activity';
   }
   async function showFolder(msg) {
