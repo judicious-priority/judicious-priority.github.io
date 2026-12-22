@@ -33,8 +33,8 @@
     ['Clerk mode', 'Court-Shares and Party-Shares without confidential addresses, release codes, and public-facing-terminals'],
     ['Clerk mode', 'Buying the office license and checking a real license key'],
     ['Docket(s) Wizard', 'Sign in with Google, for reading Gmail (Google requires a paid security review first)'],
-    ['Docket(s) Wizard', 'Fetching files from Mercer County\'s InfoCon'],
-    ['Docket(s) Wizard', 'Reading docket PDFs laid out differently from Mercer County\'s court printout'],
+    ['Docket(s) Wizard', 'Fetching files from InfoCon'],
+    ['Docket(s) Wizard', 'Reading docket PDFs laid out differently from the court printouts DOCKET VIEW was first built on'],
     ['Docket(s) Wizard', 'Reading the date or title from inside an entry PDF to suggest its line'],
     ['Docket(s) Wizard', 'Linking one file to lines in two dockets'],
     ['Docket(s) Wizard', 'Opening an email\'s PDF before it\'s added'],
@@ -1543,16 +1543,55 @@
       return `<div class="box"><h3>Drop docket-index pdfs and docket-file pdfs</h3><p class="small">Pick them from anywhere. DOCKET VIEW makes an exact, unchanged copy and never touches your originals.</p><p>Drag docket-index PDFs and filings onto this window, or choose them. DOCKET VIEW reads each one, files it under its docket number and links it to its docket line, then shows you one preview to confirm. Dockets are added as they're found, with no list to set up first.</p>${dropZone('woffice', 'PDF files')}${fs.length ? `<p>${plural(fs.length, 'file')} waiting: ${fs.map(f => esc(f.path.split(/[\\/]/).pop())).join(', ')}</p><div class="btnrow"><button type="button" class="primary" data-a="w-next">Next</button></div>` : ''}
         <p class="small" id="clerkkey">${W.key ? `This office's signing key: <b class="mono">${esc(W.key.fingerprint)}</b>. Publish this fingerprint (on your office's website or a posted notice) so parties can match the packages you give them.` : 'This office\'s signing key is made the first time you export a package for a party.'}</p></div>`;
     }
-    const card = (s, t, d, nb) => `<button type="button" class="srcc" data-a="w-src" data-s="${s}" aria-pressed="${W.src.has(s)}"><b>${t}</b><span>${d}</span>${nb ? NBY : ''}</button>`;
-    let h = `<p class="small">Dockets in this instance: <b>${LIST().map(esc).join(', ')}</b> <button type="button" data-a="w-editlist">Change the list</button></p><p><b>Where are the files coming from?</b> Pick one or more.</p><div class="srcs">
-      ${card('pkg', '1. Package from the clerk\'s office', 'Most official: a DOCKET VIEW package (.dvpkg) a clerk\'s office made for you, with its signature and every file checked here.')}
-      ${card('infocon', '2. InfoCon', 'Official. Fetch missing files from Mercer County\'s InfoCon.', true)}
-      ${card('email', '3. County email', 'Official, and signed by the sender: email from mercercountypa.gov (other domains in the options), with the signature checked on this PC.')}
-      ${card('paste', '4. Support paste', 'From the DRS website, unsigned. A Domestic-Relations-Section (child support) docket-index.')}
-      ${card('court', '5. Court files, added by hand', 'Official but unsigned: PDFs the prothonotary or court reporter gave you, labelled on your word.')}
-      ${card('scans', '6. Assemble scans (last resort)', 'Your scanned pages of a court printout, put together into one PDF, kept exactly as scanned, labelled on your word.')}
-      ${card('copy', '7. Your own copies', 'Least official: any other PDF, kept as your copy, labelled on your word.')}</div>
-      <p class="small">From most official to least. Each file is labelled to match, so you can always tell where it came from.</p>`;
+    // Round 9 layout: area-of-law tabs, each with the ways in that fit it.
+    const card = (s, n, t, d, bi) => `<button type="button" class="srcc" data-a="w-src" data-s="${s}" aria-pressed="${W.src.has(s)}"><b>${n}. ${t}</b><span>${d}</span><span class="bi">Brings in: ${bi}</span>${s === 'infocon' ? NBY : ''}</button>`;
+    const S9 = '<b>Signed.</b> ', U9 = '<b>Unsigned.</b> ', portal = "its docket sheet from the state courts' web portal, with where and when you downloaded it.";
+    const pkg = (n, o) => card('pkg', n, `Package from the ${o}`, S9 + `Most official: a DOCKET VIEW package (.dvpkg) the ${o} made for you, sealed with the office's digital signature.`, 'docket-index and files');
+    const mail = (n, x) => card('email', n, 'County email', S9 + "Official: email from your county's own email domain (set in the options), with the county's mail signature checked on this PC." + (x || ''), 'files, and docket-indexes sent as files');
+    const ifc = n => card('infocon', n, 'InfoCon', 'Official: fetch missing docket-indexes and files from InfoCon, where your county uses it.', 'docket-index and files');
+    const crt = (n, w) => card('court', n, 'Court files, added by hand', U9 + `Official: files ${w} gave you, labelled on your word.`, 'files, or a docket-index file');
+    const scn = (n, w) => card('scans', n, 'Assemble scans (last resort)', U9 + `Your scanned pages of ${w || 'a filed packet'}. You mark which pages go with which docket line, and DOCKET VIEW makes one file per line, kept exactly as scanned, labelled on your word.`, 'files');
+    const own = n => card('copy', n, 'Your own copies', U9 + 'Least official: any other file, kept as your copy, labelled on your word.', 'files');
+    const mdj = (n, k, t) => card(k, n, 'Magisterial District Court', U9 + t + ' ' + portal, 'docket-index');
+    const AREAS9 = [
+      ['fam', 'Family Law (Custody, Protection From Abuse, Divorce)', 'Custody, Protection From Abuse and divorce at the prothonotary.', () => [pkg(1, "prothonotary's office"), mail(2), ifc(3), crt(4, 'the prothonotary or court reporter'),
+        card('emerg', 5, 'Emergency order (magisterial district court)', U9 + "An after-hours emergency Protection From Abuse order moves up to the county court, which opens its own docket. Protection order details aren't posted online, so add these papers by hand or as scans.", 'files'), scn(6), own(7)]],
+      ['drs', 'Family Law (DRS and divorce support c0unts)', 'Child support, spousal support and alimony pendente lite at the Domestic Relations Section (DRS). Paternity, where it comes up in a support docket.', () => [
+        card('paste', 1, 'Support docket-index text (paste)', U9 + 'For the support docket-index text only: paste it from your Domestic Relations Section website.', 'docket-index'),
+        card('sfiles', 2, 'Support files (digital)', U9 + "Orders and opinions from the section's public record online, where it keeps one, and a docket-index file or filings the office emails you, where it will. Most offices do neither digitally; their paper copies go in through Assemble scans. Labelled on your word unless they come signed.", 'docket-index and files'),
+        mail(3, ' This covers the Domestic Relations Section when it emails from the county\'s domain.'), scn(4, 'support papers'), own(5)]],
+      ['inter', 'Interstate & Federal Child Support', 'When a parent or the child lives in another state.', () => [
+        card('ostate', 1, "Other state's support docket", U9 + "The other state's support docket, if your order was registered there to enforce or change it. Your home docket stays where it is; the other state's office opens its own docket, linked to yours. From that office's website or sent to you, labelled on your word unless it comes signed.", 'docket-index and files'),
+        card('fed', 2, 'Federal criminal non-payment docket', U9 + "Not paying support for a child who lives in another state can become a federal crime when it's unpaid for over a year or over $5,000, or when the parent crosses state lines to avoid paying. Its docket sheet and filings from the federal courts' public access system, with where and when you downloaded them.", 'docket-index and files'),
+        scn(3, 'interstate or federal papers'), own(4)]],
+      ['oc', "Family Law / Civil Law (Orphans' Court)", "Adoption, termination of parental rights, estates, wills and guardianship. Adoption and termination records are confidential; estate records generally aren't.", () => [
+        pkg(1, "Clerk of the Orphans' Court or Register of Wills"), mail(2), ifc(3), crt(4, "the Clerk of the Orphans' Court, the Register of Wills or a court reporter"), scn(5), own(6)]],
+      ['juv', 'Juvenile Law (Juvenile Court)', 'Dependency (abuse or neglect) and delinquency. These records are closed to the public; parties, their lawyers and agencies can see them.', () => [
+        crt(1, 'the juvenile court clerk or court reporter'), scn(2, 'juvenile court papers'), own(3)]],
+      ['civ', 'Civil Law (Non-Family Law Related)', "Civil dockets at the prothonotary: contract, injury, judgments, appeals from a magisterial district court, and protection orders for sexual violence (from someone who isn't family, a household member or a partner) or intimidation (a minor protected from an adult).", () => [
+        pkg(1, "prothonotary's office"), mail(2), ifc(3), crt(4, 'the prothonotary or court reporter'),
+        mdj(5, 'mdj', 'Small claims and landlord and tenant start at a magisterial district court, which can also grant emergency sexual violence and intimidation orders:'), scn(6), own(7)]],
+      ['crim', 'Criminal Law', 'County court criminal dockets, kept by the Clerk of Courts.', () => [
+        pkg(1, 'Clerk of Courts'), mail(2),
+        card('portal', 3, 'Statewide court web docket sheet', U9 + "Official: the public docket sheet PDF from the state courts' web portal, with where and when you downloaded it.", 'docket-index'),
+        crt(4, 'the Clerk of Courts or court reporter'),
+        mdj(5, 'mdj', 'Traffic and summary dockets stay at the magisterial district court; other criminal dockets start there before moving to the county court:'), scn(6), own(7)]],
+      ['app', 'Appeals', 'Each appellate court keeps its own docket numbers. Appeals from a magisterial district court go to the county court first, under the section that fits.', () => [
+        card('sup', 1, 'Superior Court docket', U9 + 'Most appeals in family, civil and criminal dockets: ' + portal, 'docket-index'),
+        card('cwc', 2, 'Commonwealth Court docket', U9 + 'Appeals involving state and local government agencies, and some others: ' + portal, 'docket-index'),
+        card('spc', 3, 'Supreme Court docket', U9 + 'The state\'s highest court, which usually decides first whether to take an appeal: ' + portal, 'docket-index'),
+        scn(4, 'appeal papers'), own(5)]],
+      ['fedc', 'Federal Court', 'Federal district, appeals and bankruptcy dockets.', null]];
+    if (!W.area) W.area = 'fam';
+    const A9 = AREAS9.find(x => x[0] === W.area) || AREAS9[0];
+    let h = `<p class="small">Dockets in this instance: <b>${LIST().map(esc).join(', ')}</b> <button type="button" data-a="w-editlist">Change the list</button></p>
+      <p><b>Which area of law is this docket in?</b> Pick the section that fits each docket. A docket can fit more than one, like a federal non-payment docket.</p>
+      <div class="btnrow wtabs">${AREAS9.map((x, n) => `<button type="button" data-a="w-area" data-v="${x[0]}" aria-pressed="${x[0] === A9[0]}">${n + 1}. ${esc(x[1])}${x[3] ? '' : ' ' + NBY}</button>`).join('')}</div>
+      <p><b>Where are the files coming from?</b> Pick one or more.</p>
+      <p class="small"><b>Signed:</b> DOCKET VIEW can check who sent it and that it hasn't changed since. It doesn't prove the record is complete or current. <b>Unsigned:</b> nothing proves where it came from, so it's labelled on your word.</p>
+      <div class="box"><h3>${AREAS9.indexOf(A9) + 1}. ${esc(A9[1])}${A9[3] ? '' : ' ' + NBY}</h3><p class="small">${esc(A9[2])}</p>
+      ${A9[3] ? `<div class="srcs">${A9[3]().join('')}</div>` : '<p class="small"><i>No ways in yet.</i></p>'}</div>
+      <p class="small">From most official to least in each section. Each file is labelled with how it came in.</p>`;
     // Each picked way in gets its panel below, always in card order (1 to 7), whatever order they were picked in.
     const P = {}; let st = h.length; const cut = k => { P[k] = h.slice(st); h = h.slice(0, st); };
     if (W.src.has('email')) {
@@ -1604,11 +1643,13 @@
       <div class="btnrow"><label>Date of this copy <input id="pastedate" type="date" value="${esc(W.pasteDate == null ? now().slice(0, 10) : W.pasteDate)}"></label><label>Docket number <select id="pastedocket"><option value="">Found in the paste</option>${LIST().map(d => `<option ${d === W.pasteDocket ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label></div>
       <p class="small">Each copy is saved as a dated text file, so copies from different days are compared for discrepancies, like docket-index PDFs. Support lines have no dates of their own, so they're matched by wording and order. Check the date of the copy: it's today for a fresh paste. The real DRS layout hasn't been tried yet, so check the next step closely.</p></div>`;
     cut('paste');
-    if (W.src.has('infocon')) h += `<div class="box"><h3>InfoCon${NBY}</h3><p>Fetching files from Mercer County's InfoCon isn't built yet. These are the options it will have:</p>
+    if (W.src.has('infocon')) h += `<div class="box"><h3>InfoCon${NBY}</h3><p>Fetching files from InfoCon isn't built yet. These are the options it will have:</p>
       <details class="opts" open><summary>InfoCon options</summary><div class="formgrid"><label>Stop after this many minutes <input type="number" value="${W.opt.minutes}" disabled></label><label><input type="checkbox" ${W.opt.missing ? 'checked' : ''} disabled> Only fetch entries with no file yet</label></div>
       <p class="small">InfoCon bills by the minute, so DOCKET VIEW would show the estimated minutes first and stop at the limit. You'd sign in yourself.</p></details></div>`;
     cut('infocon');
     h += W.src.has('court') ? [P.pkg, P.infocon, P.email, P.paste, P.files, P.scans].join('') : [P.pkg, P.infocon, P.email, P.paste, P.scans, P.files].join('');
+    const NEW9 = {sfiles: 'Support files (digital)', emerg: 'Emergency order (magisterial district court)', ostate: "Other state's support docket", fed: 'Federal criminal non-payment docket', mdj: 'Magisterial District Court', portal: 'Statewide court web docket sheet', sup: 'Superior Court docket', cwc: 'Commonwealth Court docket', spc: 'Supreme Court docket'};
+    Object.keys(NEW9).filter(k => W.src.has(k)).forEach(k => { h += `<div class="box"><h3>${esc(NEW9[k])} ${NBY}</h3><p>Adding files this way isn't built yet. For now, use Court files, added by hand, or Assemble scans.</p></div>`; });
     h += `<div class="btnrow"><button type="button" class="primary" data-a="w-next">Next: see what DOCKET VIEW found</button></div>`;
     return h;
   }
@@ -1964,6 +2005,7 @@
     if (a === 'w-list') await wizSaveList();
     else if (a === 'w-list-no') { W.editList = false; showWizard(); }
     else if (a === 'w-editlist') { W.editList = true; showWizard(); }
+    else if (a === 'w-area') { W.area = t.dataset.v; showWizard(); }
     else if (a === 'w-src') { const k = t.dataset.s; W.src.has(k) ? W.src.delete(k) : W.src.add(k); showWizard(); }
     else if (a === 'w-how') { W.how = t.dataset.h; showWizard(); }
     else if (a === 'pick-mail') { const r = await T.dialog.open({multiple: true, directory: false, filters: [{name: 'Saved emails', extensions: ['eml', 'EML', 'mbox', 'MBOX']}]}); const ps = r ? [].concat(r).map(x => typeof x === 'string' ? x : x.path) : []; if (ps.length) await wizDrop(ps); }
