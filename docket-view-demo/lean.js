@@ -1078,6 +1078,8 @@
     return `<div class="nncards">${['', ...NNT()].map(ty => { const v = COUNTIES.map(c => kind === 'pub' ? pubOf(c, ty) : partyOf(c, ty));
       if (kind === 'pub') { const a = 33, b = 34, n = 0; // demo: made-up totals only, no county is given a verdict
         return `<div class="nncard${ty === (kind === 'pub' ? ui2.pubType : ui2.partyType) ? ' all' : ''}"><b>${a}/67</b><span>${ty ? esc(ty) : 'All types'}, sharing</span>${nnBar([[a, 'g'], [b, 'r'], [n, 'n']])}<small>${a} sharing · ${b} not sharing</small></div>`; }
+      { const p = 67; // demo: all 67 counties give paper copies, on the DOCKET VIEW maker's word
+        return `<div class="nncard${ty === ui2.partyType ? ' all' : ''}"><b>${p}/67</b><span>${ty ? esc(ty) : 'All types'}, give paper copies</span>${nnBar([[p, 'y']])}<small>${p} give paper copies · source: the DOCKET VIEW maker's own word</small></div>`; }
       const d = v.filter(x => x === 'digital').length, p = v.filter(x => x === 'paper').length, n = 67 - d - p;
       return `<div class="nncard${ty === (kind === 'pub' ? ui2.pubType : ui2.partyType) ? ' all' : ''}"><b>${d + p}/67</b><span>${ty ? esc(ty) : 'All types'}, give a party both</span>${nnBar([[d, 'b'], [p, 'y'], [n, 'n']])}<small>${d} digital · ${p} paper only · ${n} not checked yet</small></div>`; }).join('')}</div>`;
   }
@@ -1099,7 +1101,7 @@
   function nnParty() {
     const ty = ui2.partyType, show = ui2.partyShow, list = COUNTIES.filter(c => !show || (show === 'nc' ? partyOf(c, ty) === '' : partyOf(c, ty) === show));
     const cnt = k => COUNTIES.filter(c => partyOf(c, ty) === k).length;
-    return `${nnCards('party')}<p class="small">The count shows counties that give a party both their docket-indexes and their docket-files, out of all 67. The bar splits it into digital, paper only, and not checked yet. Proof of identity says whether a party has to prove who they are to get their public files.</p>
+    return `${nnCards('party')}<p class="warn">Demo: 67/67 give paper copies comes from the DOCKET VIEW maker's own word, not a county-by-county check.</p><p class="small">The count shows counties that give a party both their docket-indexes and their docket-files, out of all 67. The bar splits it into digital, paper only, and not checked yet. Proof of identity says whether a party has to prove who they are to get their public files.</p>
       ${typeRow('party', ty)}<div class="btnrow"><span class="small">Show:</span>${[['', 'Every county'], ['digital', `Digital (${cnt('digital')})`], ['paper', `Paper only (${cnt('paper')})`], ['nc', `Not checked yet (${cnt('')})`]].map(([k, t]) => `<button type="button" data-a="nn2-show" data-k="party" data-s="${k}" aria-pressed="${k === (show || '')}">${t}</button>`).join('')}</div>
       <table><tr><th>County</th><th>Docket-indexes to a party</th><th>Docket-files to a party</th><th>Proof of identity</th><th>Checked</th><th>Source</th></tr>${list.map(c => { const r = ty ? nnR(c, ty) : {}, p = r.party || {};
         return `<tr><td><button type="button" class="linkbtn" data-a="nn2-county" data-c="${esc(c)}">${esc(c)}</button></td><td>${ty ? ppill(p.index || '') : '–'}</td><td>${ty ? ppill(p.files || '') : '–'}</td><td>${ty ? idpill(p.id || '') : '–'}</td><td>${r.checked ? fmtDate(r.checked) : '–'}</td><td class="small">${esc(r.source || '–')}</td></tr>`; }).join('')}</table>`;
