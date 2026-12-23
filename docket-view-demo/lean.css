@@ -248,3 +248,5 @@ details.nnsec>summary::-webkit-details-marker{display:none}
 .paidonly{position:relative;border:2px dashed #c9a227;background:rgba(201,162,39,.08);border-radius:10px;padding:28px 14px 10px;margin:8px 0}.paidonly .paidtag{position:absolute;top:6px;left:10px;background:#c9a227;color:#1b1b1b;font-weight:700;font-size:12px;letter-spacing:.05em;padding:2px 8px;border-radius:4px}.paidonly button[disabled],.paidonly input[disabled]{opacity:.55;cursor:not-allowed}
 
 .srcc span.bi{color:#1f5fa8;font-weight:700;font-size:12px}.srcc span b{color:inherit}.wtabs{flex-wrap:wrap;gap:6px}.wtabs button{min-width:0;font-size:13px;padding:4px 12px;border-radius:999px}
+
+.nnmustnot{margin-top:4px;padding-top:12px;border-top:2px dashed #c0392b}.nncard.bad{border-color:#c0392b;background:#fbe0e1}.nncard.bad b{color:#9b1c22}.nncard.bad span{color:#9b1c22;font-weight:700}

@@ -1077,7 +1077,7 @@
   function nnCards(kind) {
     return `<div class="nncards">${['', ...NNT()].map(ty => { const v = COUNTIES.map(c => kind === 'pub' ? pubOf(c, ty) : partyOf(c, ty));
       if (kind === 'pub') { const a = 33, b = 34, n = 0; // demo: made-up totals only, no county is given a verdict
-        return `<div class="nncard${ty === (kind === 'pub' ? ui2.pubType : ui2.partyType) ? ' all' : ''}"><b>${a}/67</b><span>${ty ? esc(ty) : 'All types'}, sharing</span>${nnBar([[a, 'g'], [b, 'r'], [n, 'n']])}<small>${a} sharing · ${b} not sharing</small></div>`; }
+        return `<div class="nncard${ty === (kind === 'pub' ? ui2.pubType : ui2.partyType) ? ' all' : ''}"><b>${a}/67</b><span>${ty ? esc(ty) : 'All types'}, sharing as they must</span>${nnBar([[a, 'g'], [b, 'r'], [n, 'n']])}<small>${a} sharing as they must · ${b} not sharing</small></div>`; }
       { const p = 67; // demo: all 67 counties give paper copies, on the DOCKET VIEW maker's word
         return `<div class="nncard${ty === ui2.partyType ? ' all' : ''}"><b>${p}/67</b><span>${ty ? esc(ty) : 'All types'}, give paper copies</span>${nnBar([[p, 'y']])}<small>${p} give paper copies · source: the DOCKET VIEW maker's own word</small></div>`; }
       const d = v.filter(x => x === 'digital').length, p = v.filter(x => x === 'paper').length, n = 67 - d - p;
@@ -1093,7 +1093,7 @@
   function nnPublic() {
     const ty = ui2.pubType, show = ui2.pubShow, list = COUNTIES.filter(c => !show || pubOf(c, ty) === show);
     const cnt = k => COUNTIES.filter(c => pubOf(c, ty) === k).length;
-    return `${nnCards('pub')}<p class="warn">Demo: 34 not sharing and 33 sharing are made-up sample totals, not real findings about any county, and no county is named as either.</p><p class="small">The count shows counties in line, out of all 67. A county not checked yet is never counted as not in line: it stays grey on the bar until it's checked.</p>
+    return `${nnCards('pub')}<div class="nncards nnmustnot"><div class="nncard bad"><b>1/67</b><span>Custody, sharing as they must not</span>${nnBar([[1, 'r'], [66, 'n']])}<small>Mercer · source: the DOCKET VIEW maker's own word</small></div></div><p class="warn">Demo: 34 not sharing and 33 sharing are approximated sample totals, real finding  rough estimates, this section not yet populated with real data.</p><p class="small">The count shows counties in line, out of all 67. A county not checked yet is never counted as not in line: it stays grey on the bar until it's checked.</p>
       ${typeRow('pub', ty)}<div class="btnrow"><span class="small">Show:</span>${[['', 'Every county'], ['in', `In line (${cnt('in')})`], ['out', `Not in line (${cnt('out')})`], ['', `Not checked yet (${cnt('')})`, 'nc']].map(([k, t, x]) => `<button type="button" data-a="nn2-show" data-k="pub" data-s="${x || k}" aria-pressed="${(x || k) === (show || '')}">${t}</button>`).join('')}</div>
       <table><tr><th>County</th><th>Status</th><th>Availability</th><th>Access</th><th>Checked</th><th>Source</th></tr>${list.map(c => { const r = ty ? nnR(c, ty) : {}, st = pubOf(c, ty);
         return `<tr><td><button type="button" class="linkbtn" data-a="nn2-county" data-c="${esc(c)}">${esc(c)}</button></td><td>${pill(...PUBPILL[st])}</td><td class="small">${ty ? esc(AVAIL[r.avail || '']) : '–'}</td><td class="small">${esc(r.access || '–')}</td><td>${r.checked ? fmtDate(r.checked) : '–'}</td><td class="small">${esc(r.source || '–')}</td></tr>`; }).join('')}</table>`;
@@ -1123,7 +1123,7 @@
   function showNN(msg) {
     const D = window.DV_NN || {}, pubIn = COUNTIES.filter(c => pubOf(c, '') === 'in').length, partyIn = COUNTIES.filter(c => ['digital', 'paper'].includes(partyOf(c, ''))).length;
     screen('N/N list: Pennsylvania\'s 67 county venues', `${msg || ''}<p>Maintained by DOCKET VIEW. <span class="small">Last updated ${D.updated ? fmtDate(D.updated) : '–'}</span></p>
-      <details class="nnsec" data-k="pub"${ui2.open.pub ? ' open' : ''}><summary><b>1. Public access</b><span class="small">Can anyone get public docket files?</span></summary><div class="nnbody">${nnPublic()}</div></details>
+      <details class="nnsec" data-k="pub"${ui2.open.pub ? ' open' : ''}><summary><b>1. Public access</b><span class="small">Can anyone get public docket files? Can anyone get non-public / confidential docket files?</span></summary><div class="nnbody">${nnPublic()}</div></details>
       <details class="nnsec" data-k="party"${ui2.open.party ? ' open' : ''}><summary><b>2. Party access</b><span class="small">What format can a party get their docket files in? Does a party have to prove their identity to get their public files?</span></summary><div class="nnbody">${nnParty()}</div></details>`);
     const cy = COUNTIES.filter(c => cpR(c).pkg === 'yes').length;
     document.querySelector('details.nnsec[data-k="party"]').insertAdjacentHTML('afterend', `<details class="nnsec" data-k="cp"${ui2.open.cp ? ' open' : ''}><summary><b>3. DOCKET VIEW compatibility</b><span class="small">Can a party get signed DOCKET VIEW copies on request? Does the office have DOCKET VIEW on its public terminals?</span></summary><div class="nnbody">${nnCompat()}</div></details>`);
